@@ -58,7 +58,20 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 .rk{display:flex;gap:8px;padding:4px 8px;border-radius:8px;font-size:14px;text-align:left}.rk b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.rk.me{background:#ffd23f22;color:var(--gold)}
 .rkt{font-weight:700;margin:6px 0 4px;color:var(--ink)}
 #chatp{position:absolute;left:8px;right:8px;bottom:10px;max-width:560px;margin:0 auto;height:min(44vh,400px);display:none;flex-direction:column;gap:6px;padding:10px;border-radius:16px;background:linear-gradient(180deg,rgba(11,8,20,.12),rgba(11,8,20,.6) 30%,rgba(11,8,20,.8));border:1px solid #ffffff1c;z-index:4}
-#game.chatting .btns,#game.chatting .zoom,#game.chatting #act{display:none!important}
+#game.chatting .btns,#game.chatting #hub,#game.chatting .zoom,#game.chatting #act{display:none!important}
+#hub{position:absolute;right:10px;bottom:106px;width:min(330px,calc(100vw - 20px));background:#0b0814f4;border:1px solid #ffffff2e;border-radius:18px;padding:10px;z-index:4;box-shadow:0 14px 40px #000a;transform-origin:100% 100%;animation:hubin .16s ease-out}
+#hub[hidden]{display:none}
+@keyframes hubin{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){#hub{animation:none}}
+.hubt{font:700 13px Rubik,sans-serif;color:#c9b6ff;letter-spacing:.08em;text-transform:uppercase;margin:2px 4px 8px}
+.hubg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hubg button{min-height:52px;border:1px solid #ffffff22;border-radius:14px;padding:0 10px;background:#1c1630;color:var(--ink);font:600 14.5px Rubik,sans-serif;text-align:left;cursor:pointer}
+.hubg button:active{transform:scale(.97)}.hubg button:focus-visible,#menub:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.hubg button.unr{border-color:var(--gold);color:var(--gold)}
+#menub{position:relative}#menub[aria-expanded="true"]{background:#a45bff;border-color:#a45bff}
+.mbadge{position:absolute;top:-7px;right:-7px;min-width:22px;height:22px;border-radius:11px;background:#ff3b5c;color:#fff;font:700 12px Rubik,sans-serif;display:flex;align-items:center;justify-content:center;padding:0 6px}
+.mbadge[hidden]{display:none}
+.coinhud{display:flex;align-items:center;gap:5px;font-size:13px;color:#fff;margin-bottom:2px}.coinhud b{font-family:Rubik,sans-serif;font-size:13.5px;display:inline}
 #chatp button{min-height:44px;border:0;border-radius:12px;padding:0 14px;font:700 15px Rubik,sans-serif;background:#2c2540e6;color:var(--ink)}#chatp button.y{background:var(--gold);color:#1d1400}
 #chatp button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .chh{display:flex;align-items:center;gap:8px}.chh b{font:700 17px "Chakra Petch",Rubik,sans-serif;text-shadow:0 1px 3px #000}
@@ -130,7 +143,7 @@ input{flex:1;background:none;border:0;color:var(--ink);font:500 17px Rubik,sans-
 <section id="game" aria-label="Nave Brasil">
   <canvas id="cv"></canvas>
   <div class="hud">
-    <div class="hcol"><div class="tag" id="loc"><b>Teu assento</b><span></span></div><div class="tag lvtag"><small id="lvl" class="lvt"></small><i class="xpb"><u id="lvlb"></u></i></div></div>
+    <div class="hcol"><div class="tag" id="loc"><b>Teu assento</b><span></span></div><div class="tag lvtag"><small class="coinhud"><i class="coin"></i><b id="coins">0</b> moedas</small><small id="lvl" class="lvt"></small><i class="xpb"><u id="lvlb"></u></i></div></div>
     <div class="tag ctr"><b id="cnt">0 / 10.000</b><span>decolagem aos 10.000</span><i><u id="cb"></u></i><small id="svst" style="display:block;color:#7dffa6;font-size:11px;margin-top:3px"></small><small id="onl" style="display:block;color:#7dffa6;font-size:12px;font-weight:600"></small></div>
   </div>
   <div id="toast"></div>
@@ -139,7 +152,12 @@ input{flex:1;background:none;border:0;color:var(--ink);font:500 17px Rubik,sans-
   <div id="lvup" aria-live="assertive"><small>SUBIU DE NÍVEL</small><b id="lvupn">Nv 2</b><span id="lvupt">Cadete</span></div>
   <div id="mg" role="dialog" aria-modal="true"><div class="box" id="mgb"></div></div>
   <div id="chatp" aria-label="Chat da nave"><div class="chh"><b>Chat da nave</b><span class="chon" id="chon"></span><button type="button" id="chmod" style="display:none">Moderação</button><button type="button" id="chtg" style="display:none">Fechar chat</button><button type="button" id="chx" aria-label="Fechar o chat">✕</button></div><div class="chl" id="chl" role="log" aria-live="polite" aria-label="Mensagens da tripulação"></div><div class="chsys" id="chst" aria-live="polite"></div><form class="chf" id="chf"><input id="chi" maxlength="200" placeholder="Fala com a tripulação…" autocomplete="off" enterkeyhint="send" aria-label="Tua mensagem"><button class="y" id="chs">Enviar</button></form></div>
-  <div class="btns"><button id="chat">Chat da nave</button><button id="games">Minijogos</button><button id="rankb">🏆 Ranking</button><button id="apb" class="apb">⭐ Apoiar a nave</button><button id="card">Meu cartão</button><button id="shop"><i class="coin"></i><span id="coins">0</span> · Loja</button><button id="snd" aria-pressed="true">Som: ligado</button><button id="home">Meu assento</button><button id="out">Sair</button></div>
+  <div id="hub" role="menu" aria-label="Central da nave" hidden><div class="hubt">Central da nave</div><div class="hubg">
+    <button id="chat" role="menuitem">💬 Chat da nave</button><button id="games" role="menuitem">🎮 Minijogos</button>
+    <button id="rankb" role="menuitem">🏆 Ranking</button><button id="shop" role="menuitem">🛒 Loja</button>
+    <button id="card" role="menuitem">🪪 Meu cartão</button><button id="home" role="menuitem">📍 Meu assento</button>
+    <button id="snd" role="menuitemcheckbox" aria-pressed="true">🔊 Som: ligado</button><button id="out" role="menuitem">🚪 Sair</button></div></div>
+  <div class="btns"><button id="apb" class="apb">⭐ Apoiar a nave</button><button id="menub" aria-expanded="false" aria-controls="hub">☰ Central<span id="menun" class="mbadge" hidden></span></button></div>
   <div id="scare"></div>
 </section>
 
@@ -834,6 +852,11 @@ async function gRank(tab){tab=tab||'xp';
   h+=`<div style="margin-top:8px;color:var(--mute);font-size:13px">${fmt(+r.n||0)} tripulantes no ranking${r.adm?'':' · tu: '+(+r.rank)+'º'}</div>`;
   $('rkl').innerHTML=h}
 $('rankb').onclick=()=>{audioInit();gRank('xp')};
+function hubOpen(on){const h=$('hub'),b=$('menub');if(!h)return;h.hidden=!on;b.setAttribute('aria-expanded',on?'true':'false');if(on){sfx('ok');const f=h.querySelector('button');f&&f.focus({preventScroll:true})}}
+$('menub').onclick=e=>{e.stopPropagation();audioInit();hubOpen($('hub').hidden)};
+$('hub').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.id!=='snd')hubOpen(false)});
+addEventListener('pointerdown',e=>{const h=$('hub');if(h&&!h.hidden&&!h.contains(e.target)&&e.target.id!=='menub'&&!$('menub').contains(e.target))hubOpen(false)},true);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('hub')&&!$('hub').hidden){hubOpen(false);$('menub').focus()}});
 $('apb').onclick=()=>{audioInit();gApoio()};
 function goArcade(){closeMG();P.x=71.5;P.y=29.6;toast('Sala de Jogos','Chegue perto de uma máquina pra jogar.',3000)}
 function rankHTML(t,rec){
@@ -1181,7 +1204,7 @@ function drawBubbles(s){const now=performance.now(),placed=[];
     if(top>q-h-8){cx.beginPath();cx.moveTo(p-7,q-8);cx.lineTo(p+7,q-8);cx.lineTo(p,q);cx.fill()}else{cx.strokeStyle='#ffffffaa';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(p,top+h);cx.lineTo(p,q-2);cx.stroke()}
     cx.fillStyle='#120d1c';cx.fillText(b.t,bx,top+h/2);cx.restore()}}
 const fmtT=(iso,full)=>{try{return new Date(iso).toLocaleString('pt-BR',full?{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}:{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
-function chatBadge(){const b=$('chat');if(!b)return;b.textContent=CH.unread?`Chat da nave (${Math.min(99,CH.unread)})`:'Chat da nave';b.classList.toggle('unr',CH.unread>0)}
+function chatBadge(){const b=$('chat');if(!b)return;const n=Math.min(99,CH.unread);b.textContent=n?`💬 Chat da nave (${n})`:'💬 Chat da nave';b.classList.toggle('unr',n>0);const m=$('menun');if(m){m.hidden=!n;m.textContent=n}}
 function chatSched(ms){clearTimeout(CH.timer);CH.timer=setTimeout(chatPoll,ms)}
 function chatReset(){clearTimeout(CH.timer);if($('chatp'))chatClose();Object.assign(CH,{last:0,open:false,list:[],seen:new Set(),unread:0,first:true,busy:false,sel:null});chatBadge()}
 const RP={},LIVE={trail:[],trailT:0,move:0,input:performance.now(),sent:false,away:false};
@@ -1327,7 +1350,7 @@ async function enter(raw){
       :'Sem conexão com a nave agora. Tente de novo.'};
 }
 $('f').addEventListener('submit',e=>{e.preventDefault();audioInit();enter($('u').value)});
-$('snd').onclick=()=>{audioInit();AU.on=!AU.on;$('snd').textContent='Som: '+(AU.on?'ligado':'desligado');$('snd').setAttribute('aria-pressed',AU.on)};
+$('snd').onclick=()=>{audioInit();AU.on=!AU.on;$('snd').textContent=(AU.on?'🔊 Som: ligado':'🔇 Som: desligado');$('snd').setAttribute('aria-pressed',AU.on)};
 const zoom=f=>{ZF=Math.max(ZMIN,Math.min(2.2,ZF*f));resize()};$('zin').onclick=()=>zoom(1.3);$('zout').onclick=()=>zoom(.7);
 addEventListener('wheel',e=>{if(running){e.preventDefault();zoom(e.deltaY<0?1.1:.9)}},{passive:false});
 $('home').onclick=()=>{P.x=home.x;P.y=home.y;toast('Teu assento','De volta ao assento '+me.v.a+'.')};
