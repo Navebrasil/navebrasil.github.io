@@ -123,7 +123,7 @@ input{flex:1;background:none;border:0;color:var(--ink);font:500 17px Rubik,sans-
   <div class="zoom"><button id="zin" aria-label="Aproximar">+</button><button id="zout" aria-label="Afastar">−</button></div>
   <button id="act"></button>
   <div id="mg" role="dialog" aria-modal="true"><div class="box" id="mgb"></div></div>
-  <div id="chatp" aria-label="Chat da nave"><div class="chh"><b>Chat da nave</b><span class="chon" id="chon"></span><button type="button" id="chtg" style="display:none">Fechar chat</button><button type="button" id="chx" aria-label="Fechar o chat">✕</button></div><div class="chl" id="chl" role="log" aria-live="polite" aria-label="Mensagens da tripulação"></div><div class="chsys" id="chst" aria-live="polite"></div><form class="chf" id="chf"><input id="chi" maxlength="200" placeholder="Fala com a tripulação…" autocomplete="off" enterkeyhint="send" aria-label="Tua mensagem"><button class="y" id="chs">Enviar</button></form></div>
+  <div id="chatp" aria-label="Chat da nave"><div class="chh"><b>Chat da nave</b><span class="chon" id="chon"></span><button type="button" id="chmod" style="display:none">Moderação</button><button type="button" id="chtg" style="display:none">Fechar chat</button><button type="button" id="chx" aria-label="Fechar o chat">✕</button></div><div class="chl" id="chl" role="log" aria-live="polite" aria-label="Mensagens da tripulação"></div><div class="chsys" id="chst" aria-live="polite"></div><form class="chf" id="chf"><input id="chi" maxlength="200" placeholder="Fala com a tripulação…" autocomplete="off" enterkeyhint="send" aria-label="Tua mensagem"><button class="y" id="chs">Enviar</button></form></div>
   <div class="btns"><button id="chat">Chat da nave</button><button id="games">Minijogos</button><button id="card">Meu cartão</button><button id="shop"><i class="coin"></i><span id="coins">0</span> · Loja</button><button id="snd" aria-pressed="true">Som: ligado</button><button id="home">Meu assento</button><button id="out">Sair</button></div>
   <div id="scare"></div>
 </section>
@@ -141,7 +141,7 @@ async function hash(u){const b=await crypto.subtle.digest('SHA-256',new TextEnco
 
 /* ---------- map ---------- */
 const OX=22,MW=84;
-const HX=3,HY=37,PER=72,GRP=12,RG=8,CAP=Math.ceil(Math.max(DATA.m.crew+1,DATA.m.f)/1000)*1000;
+const HX=3,HY=37,PER=72,GRP=12,RG=8,CAP=Math.ceil((Math.max(DATA.m.crew+1,DATA.m.f)+1000)/1000)*1000;
 const HROWS=Math.ceil(CAP/PER),HY1=HY+HROWS+Math.floor((HROWS-1)/RG),MH=HY1+14;
 const G=new Uint8Array(MW*MH).fill(1),RID=new Int8Array(MW*MH).fill(-1);
 const at=(x,y)=>(x<0||y<0||x>=MW||y>=MH)?1:G[y*MW+x];
@@ -1173,7 +1173,7 @@ async function chatPoll(){
   const moving=performance.now()-LIVE.move<2500;chatSched(away?8000:moving?1200:CH.open?3000:3500);
 }
 function chatHead(){const o=$('chon');if(o)o.textContent=CH.isOpen?`● ${CH.on} online`:'Fechado pela moderação';
-  const t=$('chtg');if(t){t.style.display=CH.adm?'':'none';t.textContent=CH.isOpen?'Fechar chat':'Abrir chat'}}
+  const t=$('chtg');if($('chmod'))$('chmod').style.display=CH.adm?'':'none';if(t){t.style.display=CH.adm?'':'none';t.textContent=CH.isOpen?'Fechar chat':'Abrir chat'}}
 function chatActs(m){let h='';if(!m.me&&!m.adm)h+='<button type="button" data-a="rep">Denunciar</button>';
   if(CH.adm&&!m.adm)h+='<button type="button" data-a="hide">Apagar</button><button type="button" data-a="m60">Silenciar 1h</button><button type="button" data-a="m1440">Silenciar 1 dia</button>';
   return h?`<div class="cma">${h}</div>`:''}
@@ -1201,6 +1201,17 @@ function gChat(){
 }
 function chatClose(){CH.open=false;CH.sel=null;$('game').classList.remove('chatting');$('chatp').style.display='none';try{$('chi').blur()}catch(e){}}
 $('chx').onclick=chatClose;
+async function gMod(){
+  openMG('<h2>Moderação · embarque imediato</h2><p>Quem embarcou pelo site sem estar na lista. Toque em <b>Tirar</b> pra remover alguém da nave.</p><div style="display:flex;gap:8px"><input id="mdu" placeholder="@usuario" autocomplete="off" style="flex:1;min-width:0;background:#120d1c;border:1px solid #ffffff2a;border-radius:12px;padding:10px 12px;color:var(--ink);font:16px Rubik,sans-serif"><button id="mdx" style="width:auto">Tirar</button></div><div id="mdl" style="margin-top:10px;max-height:46vh;overflow:auto">Carregando…</div><div class="row"><span id="mdn"></span><button data-close>Fechar</button></div>');
+  $('mdu').addEventListener('keydown',e=>e.stopPropagation());
+  const act=async(a,u)=>{const r=await rpc('nb_board_admin',{p_user:me.u,p_token:me.tok,p_act:a,p_target:u});if(r&&r.ok)toast(a==='remove'?'Tripulante retirado':'Tripulante de volta','@'+u+(r.found?'':' (não estava no embarque imediato)'),3000);load()};
+  const load=async()=>{const r=await rpc('nb_board_admin',{p_user:me.u,p_token:me.tok,p_act:'list',p_target:null});if(!$('mdl'))return;
+    if(!r||!r.ok){$('mdl').textContent='Não deu pra carregar agora.';return}
+    $('mdn').textContent=r.total+' no embarque imediato';
+    $('mdl').innerHTML=(r.list||[]).map(([u,seat,at,rm])=>`<div class="rk"><span>${+seat}</span><b style="${rm?'text-decoration:line-through;opacity:.5':''}">@${esc(u)}</b><button data-u="${esc(u)}" data-a="${rm?'restore':'remove'}" style="min-height:34px!important;padding:0 10px!important;font-size:13px!important">${rm?'Voltar':'Tirar'}</button></div>`).join('')||'Ninguém ainda.'};
+  $('mgb').onclick=e=>{const b=e.target.closest('button[data-u]');if(b)act(b.dataset.a,b.dataset.u);if(e.target.id==='mdx'){const u=$('mdu').value.trim().replace(/^@/,'').toLowerCase();if(u)act('remove',u)}};
+  load()}
+$('chmod').onclick=gMod;
 $('chf').onsubmit=e=>{e.preventDefault();chatSend()};
 ['keydown','keyup'].forEach(ev=>$('chi').addEventListener(ev,e=>{e.stopPropagation();if(ev==='keydown'&&e.key==='Escape')chatClose()}));
 $('chl').onclick=e=>{const c=e.target.closest('.cm');if(!c)return;const id=+c.dataset.id,b=e.target.closest('button[data-a]');if(b){chatAct(b.dataset.a,id);return}CH.sel=CH.sel===id?null:id;chatRender()};
@@ -1239,8 +1250,28 @@ async function enter(raw){
     if(r&&r.err==='locked'){const mn=Math.ceil((+r.wait||600)/60);$('msg').textContent=`Muitas tentativas. Tente de novo em ${mn>=90?Math.ceil(mn/60)+' horas':mn+' min'}.`;return}
     $('msg').innerHTML='Sem conexão com a nave agora. <button class="go" id="off" type="button" style="margin-top:8px;width:100%">Jogar sem salvar na nuvem</button>';
     $('off').onclick=()=>start(u,v,k,null);return}
-  if((DATA.c||[]).includes(k))$('msg').innerHTML=`<b>@${esc(u)}</b> comentou nos vídeos, mas ainda não segue a nave. Siga <b>@navebrasill</b>, comente <b>EMBARCA</b> + a função que você quer, e teu assento aparece na próxima atualização.`;
-  else $('msg').innerHTML=`Não achamos <b>@${esc(u)}</b> a bordo. Siga <b>@navebrasill</b> e comente <b>EMBARCA</b> + tua função no último vídeo. Teu assento sai na próxima atualização.`;
+  const cm=(DATA.c||[]).includes(k);
+  $('msg').innerHTML=`<b>@${esc(u)}</b> ainda não está na lista oficial${cm?' (você comentou, mas não estava seguindo na última atualização)':''}. <b>Embarque agora</b> num assento provisório: na próxima atualização ele vira oficial.
+    <label style="display:flex;gap:10px;align-items:flex-start;margin-top:10px;text-align:left;cursor:pointer"><input type="checkbox" id="bok" style="width:22px;height:22px;flex:none;margin-top:2px"> <span>Esse é o meu @ do Instagram e eu sigo a <b>@navebrasill</b>.</span></label>
+    <button class="go" id="bnow" type="button" style="margin-top:10px;width:100%">Embarcar agora</button>
+    <small style="display:block;margin-top:8px">Depois comente <b>EMBARCA</b> + tua função no último vídeo pra ganhar tua função na nave.</small>`;
+  $('bnow').onclick=async()=>{
+    if(!$('bok').checked){$('bok').parentElement.style.color='var(--gold)';sfx('bad');return}
+    const pin=$('pin').value.trim();
+    if(!/^[0-9]{4}$/.test(pin)){$('pin').focus();$('pin').style.outline='2px solid var(--gold)';toast('Crie tua senha','Digite 4 números no campo Senha. Guarde: com ela teu progresso volta.',3500);return}
+    $('bnow').disabled=true;$('bnow').textContent='Embarcando…';
+    const r=await rpc('nb_board',{p_user:u,p_pin:pin});
+    if(r&&r.ok&&r.seat){let v=DATA.d[k]||addBoarder(u,k,+r.seat);
+      if(!v){$('msg').innerHTML='O salão lotou! Teu assento aparece na próxima atualização da nave.';return}
+      start(u,v,k,r);later2(()=>{toast('Embarque provisório','Teu assento é o '+v.a+'. Comente EMBARCA + tua função no último vídeo pra ganhar tua função.',6500);sfx('coin')},5600);return}
+    $('bnow').disabled=false;$('bnow').textContent='Embarcar agora';
+    const e=r&&r.err;
+    $('msg').innerHTML=e==='name'?'Esse @ não pode embarcar por aqui. Fale com a <b>@navebrasill</b>.'
+      :e==='removed'?'Esse @ foi retirado da nave pela moderação.'
+      :e==='wrong_pin'?'Esse @ já tem senha. Digite a senha certa ou mande DM pro <b>@navebrasill</b>.'
+      :e==='locked'||e==='slow'?'Muitos embarques agora. Tente de novo daqui a pouco.'
+      :e==='bad_user'?'Esse @ não parece um @ do Instagram. Confira.'
+      :'Sem conexão com a nave agora. Tente de novo.'};
 }
 $('f').addEventListener('submit',e=>{e.preventDefault();audioInit();enter($('u').value)});
 $('snd').onclick=()=>{audioInit();AU.on=!AU.on;$('snd').textContent='Som: '+(AU.on?'ligado':'desligado');$('snd').setAttribute('aria-pressed',AU.on)};
@@ -1249,6 +1280,12 @@ addEventListener('wheel',e=>{if(running){e.preventDefault();zoom(e.deltaY<0?1.1:
 $('home').onclick=()=>{P.x=home.x;P.y=home.y;toast('Teu assento','De volta ao assento '+me.v.a+'.')};
 $('out').onclick=()=>{if(me&&me.tok)rpc('nb_tick',{p_user:me.u,p_token:me.tok,p_path:null,p_f:1,p_away:true,p_after:0});chatReset();liveReset();if(me&&me.tok){const u=me.u,t=me.tok,d=Object.assign({},WAL);clearTimeout(SAVE_T);queued(()=>rpc('nb_save',{p_user:u,p_token:t,p_data:d}))}running=false;$('pin').value='';if(AU.ctx)AU.m.gain.setTargetAtTime(0,AU.ctx.currentTime,.05);$('game').style.display='none';$('login').style.display='flex';try{localStorage.removeItem('nb_game')}catch(e){}};
 $('msg').textContent=fmt(DATA.m.crew)+' tripulantes com quarto · '+fmt(DATA.m.f)+' a bordo';
+let BOARD_N=0;
+function addBoarder(u,k,seat){if(!(seat>0)||seat>CAP)return null;const v={a:String(seat).padStart(4,'0'),r:'Tripulante · embarque imediato',s:'Salão principal',k:'crew',t:'Assento provisório: vira oficial na próxima atualização'};DATA.d[k]=v;DATA.n[seat-1]=u;if(seat>DATA.m.crew)DATA.m.crew=seat;BOARD_N++;return v}
+(async()=>{const r=await rpc('nb_board_list',{});if(!r||!r.ok||!Array.isArray(r.list))return;
+  for(const it of r.list){const u=it[0],seat=+it[1];if(typeof u!=='string'||!/^[a-z0-9._]{1,30}$/.test(u))continue;const k=await hash(u);if(!DATA.d[k])addBoarder(u,k,seat)}
+  if(!running&&!$('msg').innerHTML.includes('<'))$('msg').textContent=fmt(DATA.m.crew)+' tripulantes com quarto · '+fmt(DATA.m.f)+' a bordo';
+  if(running)buildOV()})();
 try{const l=localStorage.getItem('nb_game');if(l){$('u').value=l}}catch(e){}
 }
 </script>
