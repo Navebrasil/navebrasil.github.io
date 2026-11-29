@@ -41,7 +41,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 .zoom{position:absolute;left:10px;bottom:14px;display:flex;flex-direction:column;gap:8px}
 .zoom button{width:48px;min-height:48px;border-radius:12px;background:#0b0814d9;color:var(--ink);font:700 24px Rubik,sans-serif;border:1px solid #ffffff2a}
 .btns button{min-height:38px;border:0;border-radius:12px;padding:0 14px;background:#0b0814d9;color:var(--ink);font:600 14px Rubik,sans-serif;border:1px solid #ffffff2a}
-#toast{position:absolute;left:50%;top:92px;transform:translateX(-50%);width:min(92%,420px);background:#0b0814e6;border:2px solid var(--gold);border-radius:14px;padding:10px 14px;text-align:center;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none}
+#toast{position:absolute;z-index:40;left:50%;top:92px;transform:translateX(-50%);width:min(92%,420px);background:#0b0814e6;border:2px solid var(--gold);border-radius:14px;padding:10px 14px;text-align:center;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none}
 #toast.on{opacity:1}#toast b{font-family:"Chakra Petch",Rubik,sans-serif;font-size:18px;display:block;color:var(--gold)}
 #act{position:absolute;left:50%;bottom:200px;transform:translateX(-50%);display:none;min-height:52px;border:0;border-radius:16px;padding:0 20px;background:var(--gold);color:#1d1400;font:700 16px Rubik,sans-serif;box-shadow:0 6px 24px #0008;max-width:56%}
 .coin{display:inline-block;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3b0,#ffcd3c 45%,#b8860b);vertical-align:-2px;margin-right:5px}
