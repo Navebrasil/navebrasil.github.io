@@ -23,6 +23,16 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 .hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:10px;pointer-events:none}
 .tag{background:#0b0814cc;border:1px solid #ffffff22;border-radius:12px;padding:6px 10px;font-size:14px;max-width:60%}
 .tag b{font-family:"Chakra Petch",Rubik,sans-serif;font-size:16px;display:block;line-height:1.2}
+.hcol{max-width:60%;display:flex;flex-direction:column;gap:6px;align-items:flex-start}.hcol .tag{max-width:none}.lvtag{padding:5px 10px;min-width:150px}
+.lvt{display:block;margin-top:0;font-size:12.5px;color:#ffd23f}.lvt b{display:inline;font-size:12.5px;font-family:Rubik,sans-serif}
+.xpb{display:block;height:5px;background:#2a2238;border-radius:4px;margin-top:3px;overflow:hidden}.xpb u{display:block;height:100%;background:linear-gradient(90deg,#ffd23f,#ff8a3b);width:0;transition:width .6s}
+#lvup{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;z-index:9;text-align:center;background:#0b0814f0;border:3px solid var(--gold);border-radius:24px;padding:18px 34px;box-shadow:0 0 40px #ffd23f66}
+#lvup small{display:block;color:var(--gold);font:700 15px Rubik,sans-serif;letter-spacing:.12em}#lvup b{display:block;font:700 54px "Chakra Petch",Rubik,sans-serif;color:#fff;line-height:1.1}#lvup span{display:block;color:#ffd23f;font:600 20px Rubik,sans-serif}
+#lvup.on{animation:lvpop 2.8s ease forwards}
+@keyframes lvpop{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}20%{transform:translate(-50%,-50%) scale(1)}82%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
+@media (prefers-reduced-motion:reduce){#lvup.on{animation:none;opacity:1;transform:translate(-50%,-50%)}}
+.rk .lv,.cm .lv{background:#2a2140;color:#ffd23f;border-radius:6px;padding:0 6px;font-size:11.5px;font-weight:700;margin-left:6px;white-space:nowrap}
+.xpt{display:block;font-size:12px;color:#ffd23f;margin-top:3px}
 .ctr{text-align:right}.ctr i{display:block;height:6px;background:#2a2238;border-radius:4px;margin-top:4px;overflow:hidden}.ctr i u{display:block;height:100%;background:#a45bff;width:0}
 .btns{position:absolute;right:10px;bottom:14px;display:flex;flex-direction:column;gap:8px}
 .zoom{position:absolute;left:10px;bottom:14px;display:flex;flex-direction:column;gap:8px}
@@ -116,15 +126,16 @@ input{flex:1;background:none;border:0;color:var(--ink);font:500 17px Rubik,sans-
 <section id="game" aria-label="Nave Brasil">
   <canvas id="cv"></canvas>
   <div class="hud">
-    <div class="tag" id="loc"><b>Teu assento</b><span></span></div>
+    <div class="hcol"><div class="tag" id="loc"><b>Teu assento</b><span></span></div><div class="tag lvtag"><small id="lvl" class="lvt"></small><i class="xpb"><u id="lvlb"></u></i></div></div>
     <div class="tag ctr"><b id="cnt">0 / 10.000</b><span>decolagem aos 10.000</span><i><u id="cb"></u></i><small id="svst" style="display:block;color:#7dffa6;font-size:11px;margin-top:3px"></small><small id="onl" style="display:block;color:#7dffa6;font-size:12px;font-weight:600"></small></div>
   </div>
   <div id="toast"></div>
   <div class="zoom"><button id="zin" aria-label="Aproximar">+</button><button id="zout" aria-label="Afastar">−</button></div>
   <button id="act"></button>
+  <div id="lvup" aria-live="assertive"><small>SUBIU DE NÍVEL</small><b id="lvupn">Nv 2</b><span id="lvupt">Cadete</span></div>
   <div id="mg" role="dialog" aria-modal="true"><div class="box" id="mgb"></div></div>
   <div id="chatp" aria-label="Chat da nave"><div class="chh"><b>Chat da nave</b><span class="chon" id="chon"></span><button type="button" id="chmod" style="display:none">Moderação</button><button type="button" id="chtg" style="display:none">Fechar chat</button><button type="button" id="chx" aria-label="Fechar o chat">✕</button></div><div class="chl" id="chl" role="log" aria-live="polite" aria-label="Mensagens da tripulação"></div><div class="chsys" id="chst" aria-live="polite"></div><form class="chf" id="chf"><input id="chi" maxlength="200" placeholder="Fala com a tripulação…" autocomplete="off" enterkeyhint="send" aria-label="Tua mensagem"><button class="y" id="chs">Enviar</button></form></div>
-  <div class="btns"><button id="chat">Chat da nave</button><button id="games">Minijogos</button><button id="card">Meu cartão</button><button id="shop"><i class="coin"></i><span id="coins">0</span> · Loja</button><button id="snd" aria-pressed="true">Som: ligado</button><button id="home">Meu assento</button><button id="out">Sair</button></div>
+  <div class="btns"><button id="chat">Chat da nave</button><button id="games">Minijogos</button><button id="rankb">🏆 Ranking</button><button id="card">Meu cartão</button><button id="shop"><i class="coin"></i><span id="coins">0</span> · Loja</button><button id="snd" aria-pressed="true">Som: ligado</button><button id="home">Meu assento</button><button id="out">Sair</button></div>
   <div id="scare"></div>
 </section>
 
@@ -371,7 +382,7 @@ function draw(t){
   ROOMS.forEach(rm=>rm.npc.forEach(([u,role,x,y],k)=>{const [p,q]=sc(x,y);if(p<-60||p>W+60||q<-60||q>H+60)return;const d=Math.hypot(P.x-x,P.y-y);astro(p,q,COL[rm.k],initial(u),t*2+k,1,d<3?'@'+u:null)}));
   for(const u in RP){const r=RP[u],[p,q]=sc(r.x,r.y);if(p<-60||p>W+60||q<-90||q>H+60)continue;const d=Math.hypot(P.x-r.x,P.y-r.y);
     if(r.eq&&r.eq.pet&&r.eq.pet!=='nada')drawPetAt(cx,r.eq.pet,p-r.f*.7*s,q+.25*s,s,t);
-    astro(p,q,COL[r.k]||COL.crew,initial(u),r.walk,r.f,d<4.5?(r.sup?'★ @':'@')+u:null,r.eq)}
+    astro(p,q,COL[r.k]||COL.crew,initial(u),r.walk,r.f,d<4.5?(r.sup?'★ @':'@')+u+' · Nv'+(r.lv||1):null,r.eq)}
   if(creature){const [p,q]=sc(creature.x,creature.y);cx.save();cx.globalAlpha=creature.a;cx.fillStyle='#000';cx.beginPath();cx.ellipse(p,q-s*.6,s*.22,s*.75,0,0,7);cx.fill();cx.fillRect(p-s*.5,q-s*.9,s*.08,s*.9);cx.fillRect(p+s*.42,q-s*.9,s*.08,s*.9);cx.fillStyle='#ff1a2a';cx.beginPath();cx.arc(p-s*.07,q-s*1.1,s*.04,0,7);cx.arc(p+s*.07,q-s*1.1,s*.04,0,7);cx.fill();cx.restore()}
   drawPet(t);
   astro(W/2,H/2,COL[me.v.k],initial(me.u),P.walk,P.face,null,WAL&&Object.assign({cape:WAL.sup>=3},WAL.eq));
@@ -539,7 +550,7 @@ async function rpc(fn,body){const ctl=new AbortController();const tm=setTimeout(
   try{const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body),signal:ctl.signal});clearTimeout(tm);if(!r.ok)return {ok:false,err:'http'};return await r.json()}catch(e){clearTimeout(tm);return {ok:false,err:'net'}}}
 let SAVE_T=null,Q=Promise.resolve();
 function queued(fn){const p=Q.then(fn,fn);Q=p.catch(()=>{});return p}
-function syncFrom(data,sup){const w=norm(data);if(!w)return;w.sup=sup||0;WAL=w;WAL.ts=Date.now();const j=JSON.stringify(WAL);MEM[me.u]=j;ST.set('nb_w_'+me.u,j);$('coins').textContent=WAL.c}
+function syncFrom(data,sup){const w=norm(data);if(!w)return;w.sup=sup||0;LVL_LAST=0;WAL=w;WAL.ts=Date.now();const j=JSON.stringify(WAL);MEM[me.u]=j;ST.set('nb_w_'+me.u,j);$('coins').textContent=WAL.c;lvlUI()}
 async function doSave(){if(!me||!me.tok)return;const r=await rpc('nb_save',{p_user:me.u,p_token:me.tok,p_data:Object.assign({},WAL)});
   if(r&&r.ok){if(typeof r.sup==='number')WAL.sup=r.sup;$('svst')&&($('svst').textContent='salvo na nuvem');if(r.gift)applyGift(r.gift)}
   else if(r&&r.err==='sync'&&r.data){syncFrom(r.data,r.sup);toast('Progresso sincronizado','Tuas moedas foram ajustadas com o servidor da nave.',3200)}
@@ -570,7 +581,16 @@ function wload(u,cloud){
   if(!cloud)idb('get','nb_w_'+u).then(v=>{if(!v||!me||me.u!==u)return;let o=null;try{o=norm(JSON.parse(v))}catch(e){}if(o&&(o.ts||0)>(WAL.ts||0)&&(o.sup>WAL.sup||o.c!==WAL.c||o.own.length>WAL.own.length)){WAL=applySup(better(WAL,o));wsave();toast('Progresso recuperado',WAL.sup?'Teu apoio e teus itens voltaram.':'Tuas moedas e itens voltaram.',3000)}});
   return bonus;
 }
-function wsave(){WAL.ts=Date.now();const j=JSON.stringify(WAL);MEM[me.u]=j;ST.set('nb_w_'+me.u,j);$('coins').textContent=WAL.c;cloudSave()}
+function wsave(){WAL.ts=Date.now();const j=JSON.stringify(WAL);MEM[me.u]=j;ST.set('nb_w_'+me.u,j);$('coins').textContent=WAL.c;lvlUI();cloudSave()}
+const LV=[0,100,300,600,1000,1600,2400,3500,5000,7000],LVN=['Recruta','Cadete','Tripulante','Técnico','Oficial','Tenente','Capitão','Comandante','Almirante','Lenda da Nave'];
+function myXP(){let x=0;for(const k of (WAL&&WAL.own)||[]){const p=k.indexOf(':'),it=SHOP.find(i=>i.s===k.slice(0,p)&&i.id===k.slice(p+1));if(it&&it.p>0&&!it.ex)x+=it.p}return x}
+const lvlOf=x=>LV.filter(t=>x>=t).length;
+let LVL_LAST=0,LVT=null;
+function lvlUI(){if(!WAL||!$('lvl'))return;const x=myXP(),l=lvlOf(x),nx=LV[l],pv=LV[l-1];
+  $('lvl').innerHTML=`<b>Nv ${l}</b> · ${LVN[l-1]} · ${fmt(x)} XP`;$('lvlb').style.width=(nx!==undefined?Math.round((x-pv)/(nx-pv)*100):100)+'%';
+  if(LVL_LAST&&l>LVL_LAST){$('lvupn').textContent='Nv '+l;$('lvupt').textContent=LVN[l-1];const e=$('lvup');e.classList.remove('on');void e.offsetWidth;e.classList.add('on');
+    sfx('chime');later2(()=>sfx('coin'),250);clearTimeout(LVT);LVT=setTimeout(()=>toast('Subiu de nível!',`Agora você é Nv ${l} · ${LVN[l-1]}. Veja tua posição no 🏆 Ranking.`,4500),2600)}
+  LVL_LAST=l}
 function storageOK(){try{localStorage.setItem('nb_t','1');return localStorage.getItem('nb_t')==='1'}catch(e){return false}}
 function earn(n,why){if(n<=0)return;WAL.c+=n;wsave();sfx('coin');toast('+'+n+' moedas',why,2400)}
 
@@ -678,7 +698,7 @@ function gShop(tab='suit'){
   openMG(`<h2>Armário de trajes</h2><p><i class="coin"></i><b id="sc">${WAL.c}</b> moedas. Ganhe mais nos minijogos espalhados pela nave.</p>
    <div class="tabs">${TABS.map(([k,n])=>`<button data-t="${k}" class="${k===tab?'on':''}">${n}</button>`).join('')}</div>
    <div class="items">${SHOP.filter(i=>i.s===tab&&(!i.hid||WAL.own.includes(i.s+':'+i.id))).map(i=>{const own=WAL.own.includes(i.s+':'+i.id),eq=WAL.eq[i.s]===i.id;
-     return `<div class="it ${eq?'eq':''}"><canvas data-pv="${i.s}:${i.id}" width="144" height="144"></canvas><b>${esc(i.n)}</b>${eq?'<button disabled>Usando</button>':own?`<button data-eq="${i.s}:${i.id}">Usar</button>`:i.ex?`<button data-t="apoio">Exclusivo de apoiador</button>`:`<button class="y" data-buy="${i.s}:${i.id}"><i class="coin"></i>${i.p}</button>`}</div>`}).join('')}</div>
+     return `<div class="it ${eq?'eq':''}"><canvas data-pv="${i.s}:${i.id}" width="144" height="144"></canvas><b>${esc(i.n)}</b>${eq?'<button disabled>Usando</button>':own?`<button data-eq="${i.s}:${i.id}">Usar</button>`:i.ex?`<button data-t="apoio">Exclusivo de apoiador</button>`:`<button class="y" data-buy="${i.s}:${i.id}"><i class="coin"></i>${i.p}</button><small class="xpt">+${i.p} XP</small>`}</div>`}).join('')}</div>
    <div class="row"><span>Salvo neste aparelho</span><button data-close>Fechar</button></div>`);
   document.querySelectorAll('[data-pv]').forEach(c=>{const [sl,id]=c.dataset.pv.split(':');const fit=Object.assign({},WAL.eq,{[sl]:id});const g=c.getContext('2d');CTX=g;
     if(sl==='pet'){astro(62,100,COL[me.v.k],initial(me.u),0,1,null,WAL.eq,90);drawPetAt(g,id,112,112,90,0)}else astro(72,104,COL[me.v.k],initial(me.u),0,1,null,fit,100);CTX=null});
@@ -782,6 +802,22 @@ function gCard(){
 
 /* ================= SALA DE JOGOS ================= */
 const fmtMs=ms=>{ms=Math.max(0,Math.round(ms));const m=Math.floor(ms/60000),s=Math.floor(ms/1000)%60,c=Math.floor(ms/10)%100;return `${m}:${String(s).padStart(2,'0')}.${String(c).padStart(2,'0')}`};
+async function gRank(tab){tab=tab||'xp';
+  const note=tab==='xp'?'Teu nível sobe quando você compra trajes, visores, acessórios, pets e avatares na Loja: cada moeda gasta vira 1 XP.':tab==='coins'?'Quem tem mais moedas guardadas na nave.':'Melhores tempos da Corrida Estelar, na Sala de Jogos.';
+  openMG(`<h2>🏆 Ranking da tripulação</h2><div class="tabs">${[['xp','Nível'],['coins','Moedas'],['race','Corrida']].map(([k,n])=>`<button type="button" data-rt="${k}" class="${k===tab?'on':''}">${n}</button>`).join('')}</div>
+    <p style="font-size:13.5px;margin:8px 0">${note}</p><div id="rkl" style="min-height:180px">Carregando…</div><div class="row"><span></span><button data-close>Fechar</button></div>`);
+  $('mgb').onclick=e=>{const b=e.target.closest('[data-rt]');if(b&&b.dataset.rt!==tab)gRank(b.dataset.rt)};
+  if(!me.tok){$('rkl').textContent='O ranking precisa de internet e do login com teu @ e senha.';return}
+  if(tab==='race'){const t=await rpc('nb_race_top',{p_user:me.u,p_token:me.tok});if($('rkl'))$('rkl').innerHTML=rankHTML(t);return}
+  const r=await rpc('nb_rank',{p_user:me.u,p_token:me.tok,p_kind:tab});if(!$('rkl'))return;
+  if(!r||!r.ok){$('rkl').textContent='Ranking indisponível agora. Tente de novo.';return}
+  const val=v=>tab==='coins'?`<i class="coin"></i>${fmt(+v)}`:`${fmt(+v)} XP`,pos=i=>i<3?['🥇','🥈','🥉'][i]:(i+1)+'º';
+  let h=(r.top||[]).map(([u,v,l,sup],i)=>`<div class="rk${u===me.u?' me':''}"><span>${pos(i)}</span><b>${sup?'<span style="color:var(--gold)">★</span> ':''}@${esc(u)}<span class="lv">Nv ${+l}</span></b><span>${val(v)}</span></div>`).join('')||'<div>Ninguém no ranking ainda.</div>';
+  if(r.adm)h+='<div style="margin-top:8px;color:var(--mute);font-size:13px">Moderadores não entram no ranking.</div>';
+  else if(r.rank>20)h+=`<div class="rk me" style="margin-top:6px"><span>${+r.rank}º</span><b>@${esc(me.u)}<span class="lv">Nv ${+r.lvl||1}</span></b><span>${val(r.me||0)}</span></div>`;
+  h+=`<div style="margin-top:8px;color:var(--mute);font-size:13px">${fmt(+r.n||0)} tripulantes no ranking${r.adm?'':' · tu: '+(+r.rank)+'º'}</div>`;
+  $('rkl').innerHTML=h}
+$('rankb').onclick=()=>{audioInit();gRank('xp')};
 function goArcade(){closeMG();P.x=71.5;P.y=29.6;toast('Sala de Jogos','Chegue perto de uma máquina pra jogar.',3000)}
 function rankHTML(t,rec){
   if(!t||!t.ok)return 'Ranking indisponível agora.';
@@ -1143,11 +1179,11 @@ function liveFrame(dt){const now=performance.now();
       if(d<=left){r.x=tx;r.y=ty;left-=d;r.q.shift();if(d>.001)moved=true}else{r.x+=dx/d*left;r.y+=dy/d*left;left=0;moved=true}}
     r.walk=moved?r.walk+dt*10:0;if(r.q.length>30)r.q.splice(0,r.q.length-30)}}
 function onPres(list){const seen=new Set();
-  for(const it of list){const [u,seq,path,f,eq,sup]=it;if(typeof u!=='string'||!Array.isArray(path)||path.length<2)continue;seen.add(u);let r=RP[u];
+  for(const it of list){const [u,seq,path,f,eq,sup,lv]=it;if(typeof u!=='string'||!Array.isArray(path)||path.length<2)continue;seen.add(u);let r=RP[u];
     const lx=path[path.length-2]/10,ly=path[path.length-1]/10;
     if(!r){r=RP[u]={x:lx,y:ly,q:[],seq,f:f<0?-1:1,walk:0,k:'crew',eq:null,sup:0};crewOf(u).then(v=>{if(v&&RP[u])RP[u].k=v.k})}
     else if(seq!==r.seq){for(let i=0;i+1<path.length;i+=2)r.q.push([path[i]/10,path[i+1]/10]);r.seq=seq}
-    r.sup=+sup||0;r.eq=Array.isArray(eq)&&eq[0]?{suit:eq[0]||'branco',visor:eq[1]||'escuro',acc:eq[2]||'nada',pet:eq[3]||'nada',av:eq[4]||'astro',cape:r.sup>=3}:null}
+    r.sup=+sup||0;r.lv=+lv||1;r.eq=Array.isArray(eq)&&eq[0]?{suit:eq[0]||'branco',visor:eq[1]||'escuro',acc:eq[2]||'nada',pet:eq[3]||'nada',av:eq[4]||'astro',cape:r.sup>=3}:null}
   for(const u in RP)if(!seen.has(u))delete RP[u]}
 ['pointerdown','keydown','touchstart','wheel'].forEach(ev=>addEventListener(ev,()=>{LIVE.input=performance.now()},{capture:true,passive:true}));
 function liveReset(){for(const u in RP)delete RP[u];Object.assign(LIVE,{trail:[],last:null,sent:false,away:false,authWarn:0,input:performance.now()})}
@@ -1178,7 +1214,7 @@ function chatActs(m){let h='';if(!m.me&&!m.adm)h+='<button type="button" data-a=
   if(CH.adm&&!m.adm)h+='<button type="button" data-a="hide">Apagar</button><button type="button" data-a="m60">Silenciar 1h</button><button type="button" data-a="m1440">Silenciar 1 dia</button>';
   return h?`<div class="cma">${h}</div>`:''}
 function chatRender(){const l=$('chl');if(!l)return;const bottom=l.scrollHeight-l.scrollTop-l.clientHeight<70;
-  l.innerHTML='<div class="chsys">Respeito a bordo: sem palavrão, links, telefone ou pedir contato. Toque numa mensagem pra denunciar.</div>'+(CH.list.length?CH.list.map(m=>`<div class="cm${m.me?' me':''}${m.adm?' adm':''}" data-id="${+m.id}"><b>${m.sup?'<span class="st">★</span> ':''}@${esc(m.u)}${m.adm?'<span class="bd">MODERADOR</span>':''}<time>${esc(fmtT(m.at))}</time></b>${esc(m.msg)}${CH.sel===m.id?chatActs(m):''}</div>`).join('')
+  l.innerHTML='<div class="chsys">Respeito a bordo: sem palavrão, links, telefone ou pedir contato. Toque numa mensagem pra denunciar.</div>'+(CH.list.length?CH.list.map(m=>`<div class="cm${m.me?' me':''}${m.adm?' adm':''}" data-id="${+m.id}"><b>${m.sup?'<span class="st">★</span> ':''}@${esc(m.u)}${m.lvl?`<span class="lv">Nv ${+m.lvl}</span>`:''}${m.adm?'<span class="bd">MODERADOR</span>':''}<time>${esc(fmtT(m.at))}</time></b>${esc(m.msg)}${CH.sel===m.id?chatActs(m):''}</div>`).join('')
     :'<div class="chsys">Ninguém falou ainda. Manda um oi pra tripulação.</div>');
   chatHead();if(bottom||CH.stick){l.scrollTop=l.scrollHeight;CH.stick=false}}
 function chatMsg(t){const e=$('chst');if(e)e.textContent=t||''}
@@ -1227,7 +1263,7 @@ function start(u,v,h,cloud){
   
   const [sx0,sy0]=seatPos(me.si);home={x:sx0,y:sy0+.55};P.x=home.x;P.y=home.y;
   $('login').style.display='none';$('game').style.display='block';resize();
-  const bonus=wload(u,cloud);buildOV();PET.x=P.x;PET.y=P.y;
+  const bonus=wload(u,cloud);LVL_LAST=0;lvlUI();buildOV();PET.x=P.x;PET.y=P.y;
   $('cnt').textContent=fmt(DATA.m.f)+' / 10.000';$('cb').style.width=Math.min(100,DATA.m.f/100)+'%';
   nextScare=performance.now()/1000+25;running=true;last=0;requestAnimationFrame(loop);
   chatReset();liveReset();if(me.tok)chatSched(1200);
