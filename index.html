@@ -537,7 +537,7 @@ const SHOP=[
  {s:'av',id:'astro',n:'Astronauta',p:0},{s:'av',id:'robo',n:'Robô',p:150},{s:'av',id:'alien',n:'Alienígena',p:200},{s:'av',id:'gato',n:'Gato astronauta',p:230},{s:'av',id:'caveira',n:'Caveira',p:260},{s:'av',id:'capivara',n:'Capivara astronauta',p:300},
  {s:'suit',id:'fundador',n:'Traje Fundador ★ Lendário',p:0,v:'#1f3b82',ex:2},{s:'acc',id:'coroacmd',n:'Coroa de Comandante',p:0,ex:3},{s:'pet',id:'nave',n:'Mini-nave',p:0,ex:3},{s:'suit',id:'dev',n:'Traje DEV </> Único',p:0,v:'#06120a',h:'#0a1c10',ex:9,hid:1},
 ];
-const TIERS=[null,{n:'Tripulante Apoiador',v:'R$ 5',c:300,it:[],k:'https://pay.kiwify.com.br/eSVu5HX'},{n:'Oficial Apoiador',v:'R$ 10',c:800,it:['suit:fundador'],k:'https://pay.kiwify.com.br/qLbvpV2'},{n:'Comandante Apoiador',v:'R$ 20',c:2000,it:['suit:fundador','acc:coroacmd','pet:nave'],k:'https://kiwify.app/y2Q9n7o'}];
+const TIERS=[null,{n:'Tripulante Apoiador',v:'R$ 5',c:300,it:[],k:'https://pay.kiwify.com.br/eSVu5HX'},{n:'Oficial Apoiador',v:'R$ 10',c:800,it:['suit:fundador'],k:'https://pay.kiwify.com.br/qLbvpV2'},{n:'Comandante Apoiador',v:'R$ 20',c:2000,it:['suit:fundador','acc:coroacmd','pet:nave'],k:'https://pay.kiwify.com.br/C9Nob4j'}];
 const payUrl=t=>TIERS[t].k+(TIERS[t].k.includes('?')?'&':'?')+'sck='+encodeURIComponent(me.h);
 const ITEM=(sl,id)=>SHOP.find(i=>i.s===sl&&i.id===id)||SHOP.find(i=>i.s===sl);
 function drawAcc(g,a,s){
