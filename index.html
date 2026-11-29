@@ -1021,10 +1021,10 @@ function gCoop(){
     const stars=[...Array(80)].map(()=>[Math.random()*Wc,Math.random()*Hc,Math.random()*1.8+.4]);
     const active=[];let lastF=performance.now();
     function drawAst(a,t){const p=a.p,X=p.x*Wc,Y=p.y*Hc,R=arad(a)*Wc,dmg=total(a.id)/a.hp;
-      if(a.ty===2){const T=t*3;g.fillStyle='#07040c';g.beginPath();g.ellipse(X,Y,R,R*1.1,0,0,7);g.fill();
+      if(a.ty===2){const T=t*3,au=g.createRadialGradient(X,Y,R*.4,X,Y,R*2.1);au.addColorStop(0,'#9b3bffaa');au.addColorStop(.5,'#ff1a2a33');au.addColorStop(1,'#9b3bff00');g.fillStyle=au;g.beginPath();g.arc(X,Y,R*2.1,0,7);g.fill();g.fillStyle='#07040c';g.beginPath();g.ellipse(X,Y,R,R*1.1,0,0,7);g.fill();
         g.strokeStyle='#07040c';g.lineWidth=R*.14;g.lineCap='round';for(let k=0;k<6;k++){const a0=Math.PI*(.15+k*.14),w=Math.sin(T+k)*R*.3;g.beginPath();g.moveTo(X+Math.cos(a0)*R*.8,Y+Math.sin(a0)*R*.8);g.quadraticCurveTo(X+Math.cos(a0)*R*1.4+w,Y+Math.sin(a0)*R*1.5,X+Math.cos(a0)*R*1.8-w,Y+Math.sin(a0)*R*1.9);g.stroke()}
         g.fillStyle='#ff1a2a';[[-.35,-.2],[.35,-.2],[0,-.42],[-.18,.1],[.18,.1]].forEach(([u,v],k)=>{const bl=Math.sin(T*.7+k*2)>.92?.2:1;g.beginPath();g.ellipse(X+u*R,Y+v*R,R*.09,R*.09*bl,0,0,7);g.fill()});return}
-      if(a.ty===1){g.fillStyle='#1a0b24';g.beginPath();g.arc(X,Y,R,0,7);g.fill();g.strokeStyle='#1a0b24';g.lineWidth=R*.18;g.lineCap='round';for(let k=0;k<4;k++){const w=Math.sin(t*6+k+a.id)*R*.4;g.beginPath();g.moveTo(X+(k-1.5)*R*.45,Y+R*.7);g.lineTo(X+(k-1.5)*R*.55+w,Y+R*1.5);g.stroke()}
+      if(a.ty===1){const au=g.createRadialGradient(X,Y,R*.5,X,Y,R*1.7);au.addColorStop(0,'#9b3bff66');au.addColorStop(1,'#9b3bff00');g.fillStyle=au;g.beginPath();g.arc(X,Y,R*1.7,0,7);g.fill();g.fillStyle='#1a0b24';g.beginPath();g.arc(X,Y,R,0,7);g.fill();g.strokeStyle='#1a0b24';g.lineWidth=R*.18;g.lineCap='round';for(let k=0;k<4;k++){const w=Math.sin(t*6+k+a.id)*R*.4;g.beginPath();g.moveTo(X+(k-1.5)*R*.45,Y+R*.7);g.lineTo(X+(k-1.5)*R*.55+w,Y+R*1.5);g.stroke()}
         g.fillStyle='#fff';g.beginPath();g.ellipse(X,Y-R*.1,R*.45,R*.32,0,0,7);g.fill();g.fillStyle='#ff1a2a';g.beginPath();g.arc(X+(mine.x-X)*.004,Y-R*.05,R*.2,0,7);g.fill()}
       else{g.fillStyle='#6b5a4a';g.beginPath();g.arc(X,Y,R,0,7);g.fill();g.fillStyle='#4a3d32';g.beginPath();g.arc(X-R*.3,Y-R*.25,R*.3,0,7);g.fill();g.beginPath();g.arc(X+R*.35,Y+R*.2,R*.2,0,7);g.fill()}
       if(dmg>0){g.strokeStyle='#ffd23f';g.lineWidth=2;g.beginPath();g.moveTo(X-R*.5,Y-R*.4);g.lineTo(X,Y);g.lineTo(X-R*.2,Y+R*.5);if(dmg>.5){g.moveTo(X,Y);g.lineTo(X+R*.6,Y-R*.2)}g.stroke()}}
