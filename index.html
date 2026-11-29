@@ -34,10 +34,13 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 .rk .lv,.cm .lv{background:#2a2140;color:#ffd23f;border-radius:6px;padding:0 6px;font-size:11.5px;font-weight:700;margin-left:6px;white-space:nowrap}
 .xpt{display:block;font-size:12px;color:#ffd23f;margin-top:3px}
 .ctr{text-align:right}.ctr i{display:block;height:6px;background:#2a2238;border-radius:4px;margin-top:4px;overflow:hidden}.ctr i u{display:block;height:100%;background:#a45bff;width:0}
-.btns{position:absolute;right:10px;bottom:14px;display:flex;flex-direction:column;gap:8px}
+.btns{position:absolute;right:10px;bottom:14px;display:flex;flex-direction:column;gap:6px}
+.btns button.apb{border:1px solid var(--gold);color:var(--gold);background:linear-gradient(180deg,#2e2305e6,#0b0814e6);box-shadow:0 0 0 0 #ffd23f55;animation:apb 2.6s ease-in-out infinite}
+@keyframes apb{0%,70%,100%{box-shadow:0 0 0 0 #ffd23f00}35%{box-shadow:0 0 14px 2px #ffd23f66}}
+@media (prefers-reduced-motion:reduce){.btns button.apb{animation:none}}
 .zoom{position:absolute;left:10px;bottom:14px;display:flex;flex-direction:column;gap:8px}
 .zoom button{width:48px;min-height:48px;border-radius:12px;background:#0b0814d9;color:var(--ink);font:700 24px Rubik,sans-serif;border:1px solid #ffffff2a}
-.btns button{min-height:40px;border:0;border-radius:12px;padding:0 14px;background:#0b0814d9;color:var(--ink);font:600 14px Rubik,sans-serif;border:1px solid #ffffff2a}
+.btns button{min-height:38px;border:0;border-radius:12px;padding:0 14px;background:#0b0814d9;color:var(--ink);font:600 14px Rubik,sans-serif;border:1px solid #ffffff2a}
 #toast{position:absolute;left:50%;top:92px;transform:translateX(-50%);width:min(92%,420px);background:#0b0814e6;border:2px solid var(--gold);border-radius:14px;padding:10px 14px;text-align:center;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none}
 #toast.on{opacity:1}#toast b{font-family:"Chakra Petch",Rubik,sans-serif;font-size:18px;display:block;color:var(--gold)}
 #act{position:absolute;left:50%;bottom:200px;transform:translateX(-50%);display:none;min-height:52px;border:0;border-radius:16px;padding:0 20px;background:var(--gold);color:#1d1400;font:700 16px Rubik,sans-serif;box-shadow:0 6px 24px #0008;max-width:56%}
@@ -135,7 +138,7 @@ input{flex:1;background:none;border:0;color:var(--ink);font:500 17px Rubik,sans-
   <div id="lvup" aria-live="assertive"><small>SUBIU DE NÍVEL</small><b id="lvupn">Nv 2</b><span id="lvupt">Cadete</span></div>
   <div id="mg" role="dialog" aria-modal="true"><div class="box" id="mgb"></div></div>
   <div id="chatp" aria-label="Chat da nave"><div class="chh"><b>Chat da nave</b><span class="chon" id="chon"></span><button type="button" id="chmod" style="display:none">Moderação</button><button type="button" id="chtg" style="display:none">Fechar chat</button><button type="button" id="chx" aria-label="Fechar o chat">✕</button></div><div class="chl" id="chl" role="log" aria-live="polite" aria-label="Mensagens da tripulação"></div><div class="chsys" id="chst" aria-live="polite"></div><form class="chf" id="chf"><input id="chi" maxlength="200" placeholder="Fala com a tripulação…" autocomplete="off" enterkeyhint="send" aria-label="Tua mensagem"><button class="y" id="chs">Enviar</button></form></div>
-  <div class="btns"><button id="chat">Chat da nave</button><button id="games">Minijogos</button><button id="rankb">🏆 Ranking</button><button id="card">Meu cartão</button><button id="shop"><i class="coin"></i><span id="coins">0</span> · Loja</button><button id="snd" aria-pressed="true">Som: ligado</button><button id="home">Meu assento</button><button id="out">Sair</button></div>
+  <div class="btns"><button id="chat">Chat da nave</button><button id="games">Minijogos</button><button id="rankb">🏆 Ranking</button><button id="apb" class="apb">⭐ Apoiar a nave</button><button id="card">Meu cartão</button><button id="shop"><i class="coin"></i><span id="coins">0</span> · Loja</button><button id="snd" aria-pressed="true">Som: ligado</button><button id="home">Meu assento</button><button id="out">Sair</button></div>
   <div id="scare"></div>
 </section>
 
@@ -818,6 +821,7 @@ async function gRank(tab){tab=tab||'xp';
   h+=`<div style="margin-top:8px;color:var(--mute);font-size:13px">${fmt(+r.n||0)} tripulantes no ranking${r.adm?'':' · tu: '+(+r.rank)+'º'}</div>`;
   $('rkl').innerHTML=h}
 $('rankb').onclick=()=>{audioInit();gRank('xp')};
+$('apb').onclick=()=>{audioInit();gApoio()};
 function goArcade(){closeMG();P.x=71.5;P.y=29.6;toast('Sala de Jogos','Chegue perto de uma máquina pra jogar.',3000)}
 function rankHTML(t,rec){
   if(!t||!t.ok)return 'Ranking indisponível agora.';
