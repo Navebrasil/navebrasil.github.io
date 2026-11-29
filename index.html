@@ -39,23 +39,25 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 #mg .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-top:12px}
 #mg button{min-height:46px;border:0;border-radius:12px;padding:0 16px;font:700 15px Rubik,sans-serif;background:#2c2540;color:var(--ink)}
 #mg button.y{background:var(--gold);color:#1d1400}
-#mg .box.chatbox{display:flex;flex-direction:column;height:min(680px,90vh);overflow:hidden}
-.chh{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.chh button{min-height:38px!important;font-size:13px!important}
-.chon{font-size:13px;color:#7dffa6;margin-top:2px}
-.chl{flex:1;min-height:120px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:10px 2px;margin:8px 0 6px;border-top:1px solid #ffffff14;border-bottom:1px solid #ffffff14;overscroll-behavior:contain}
-.cm{align-self:flex-start;max-width:86%;background:#2a2238;border-radius:14px 14px 14px 4px;padding:6px 11px 7px;font-size:15px;line-height:1.38;overflow-wrap:anywhere;cursor:pointer}
-.cm.me{align-self:flex-end;background:#3d2b66;border-radius:14px 14px 4px 14px}
-.cm.adm{background:#2e2305;border:1px solid var(--gold)}
+#chatp{position:absolute;left:8px;right:8px;bottom:10px;max-width:560px;margin:0 auto;height:min(44vh,400px);display:none;flex-direction:column;gap:6px;padding:10px;border-radius:16px;background:linear-gradient(180deg,rgba(11,8,20,.12),rgba(11,8,20,.6) 30%,rgba(11,8,20,.8));border:1px solid #ffffff1c;z-index:4}
+#game.chatting .btns,#game.chatting .zoom,#game.chatting #act{display:none!important}
+#chatp button{min-height:44px;border:0;border-radius:12px;padding:0 14px;font:700 15px Rubik,sans-serif;background:#2c2540e6;color:var(--ink)}#chatp button.y{background:var(--gold);color:#1d1400}
+#chatp button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.chh{display:flex;align-items:center;gap:8px}.chh b{font:700 17px "Chakra Petch",Rubik,sans-serif;text-shadow:0 1px 3px #000}
+.chh .chon{flex:1;font-size:12.5px;color:#7dffa6;text-shadow:0 1px 3px #000}.chh button{min-height:36px!important;padding:0 11px!important;font-size:13px!important}
+.chl{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:5px;padding:2px;overscroll-behavior:contain;-webkit-mask-image:linear-gradient(transparent,#000 16px);mask-image:linear-gradient(transparent,#000 16px)}
+.cm{align-self:flex-start;max-width:86%;background:rgba(42,34,56,.84);border-radius:14px 14px 14px 4px;padding:5px 11px 6px;font-size:15px;line-height:1.36;overflow-wrap:anywhere;cursor:pointer}
+.cm.me{align-self:flex-end;background:rgba(61,43,102,.88);border-radius:14px 14px 4px 14px}
+.cm.adm{background:rgba(46,35,5,.9);border:1px solid var(--gold)}
 .cm b{display:block;font:600 13px Rubik,sans-serif;color:#c9b6ff}
 .cm .st{color:var(--gold)}.cm .bd{background:var(--gold);color:#1d1400;border-radius:6px;padding:0 5px;font-size:10.5px;margin-left:6px;letter-spacing:.04em}
 .cm time{font-weight:400;font-size:11px;color:var(--mute);margin-left:6px}
-.cma{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}.cma button{min-height:36px!important;padding:0 11px!important;font-size:13px!important}
-.chsys{align-self:center;font-size:13.5px;color:var(--mute);text-align:center;padding:2px 6px}
-#chst:empty{display:none}#chst{color:#ffd23f;margin-bottom:6px}
-.chf{display:flex;flex-direction:row;gap:8px;align-items:stretch}.chf button{flex:none;width:auto}.chf input{flex:1;min-width:0;background:#120d1c;border:1px solid #ffffff2a;border-radius:12px;padding:10px 12px;color:var(--ink);font:16px Rubik,sans-serif}
+.cma{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.cma button{min-height:36px!important;padding:0 10px!important;font-size:13px!important}
+.chsys{align-self:center;font-size:12.5px;color:#d8d0ea;text-align:center;padding:2px 6px;text-shadow:0 1px 3px #000}
+#chst:empty{display:none}#chst{color:#ffd23f}
+.chf{display:flex;flex-direction:row;gap:8px;align-items:stretch}.chf button{flex:none;width:auto}
+.chf input{flex:1;min-width:0;background:rgba(18,13,28,.9);border:1px solid #ffffff2a;border-radius:12px;padding:10px 12px;color:var(--ink);font:16px Rubik,sans-serif}
 .chf input:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
-.chr{font-size:12.5px!important;margin:8px 0 0!important}
 .btns button.unr{border-color:var(--gold);color:var(--gold)}
 .pads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .pads button{min-height:96px!important;border-radius:16px!important;opacity:.55;transition:opacity .1s,transform .1s}
@@ -116,6 +118,7 @@ input{flex:1;background:none;border:0;color:var(--ink);font:500 17px Rubik,sans-
   <div class="zoom"><button id="zin" aria-label="Aproximar">+</button><button id="zout" aria-label="Afastar">−</button></div>
   <button id="act"></button>
   <div id="mg" role="dialog" aria-modal="true"><div class="box" id="mgb"></div></div>
+  <div id="chatp" aria-label="Chat da nave"><div class="chh"><b>Chat da nave</b><span class="chon" id="chon"></span><button type="button" id="chtg" style="display:none">Fechar chat</button><button type="button" id="chx" aria-label="Fechar o chat">✕</button></div><div class="chl" id="chl" role="log" aria-live="polite" aria-label="Mensagens da tripulação"></div><div class="chsys" id="chst" aria-live="polite"></div><form class="chf" id="chf"><input id="chi" maxlength="200" placeholder="Fala com a tripulação…" autocomplete="off" enterkeyhint="send" aria-label="Tua mensagem"><button class="y" id="chs">Enviar</button></form></div>
   <div class="btns"><button id="chat">Chat da nave</button><button id="games">Minijogos</button><button id="card">Meu cartão</button><button id="shop"><i class="coin"></i><span id="coins">0</span> · Loja</button><button id="snd" aria-pressed="true">Som: ligado</button><button id="home">Meu assento</button><button id="out">Sair</button></div>
   <div id="scare"></div>
 </section>
@@ -228,6 +231,10 @@ function drawSuit(g,id,base,s){
     g.strokeStyle=`rgba(255,205,60,${.55+.45*Math.sin(T*3)})`;g.lineWidth=Math.max(1,s*.02);g.beginPath();g.moveTo(x+w*.15,y+h);g.lineTo(x+w*.15,y+h*.6);g.lineTo(x+w*.32,y+h*.45);g.moveTo(x+w*.85,y+h);g.lineTo(x+w*.85,y+h*.6);g.lineTo(x+w*.68,y+h*.45);g.moveTo(x,y+h*.78);g.lineTo(x+w,y+h*.78);g.stroke();
     const sw=((T*.6)%1.6-.3)*w;const sg=g.createLinearGradient(x+sw-w*.2,0,x+sw+w*.2,0);sg.addColorStop(0,'#fff0');sg.addColorStop(.5,'#ffffff55');sg.addColorStop(1,'#fff0');g.fillStyle=sg;g.fillRect(x,y,w,h);
     g.fillStyle='#ffcd3c';g.fillRect(x,y,w,s*.05);[-1,1].forEach(k=>{g.beginPath();g.ellipse(k*w*.42,y+s*.04,s*.08,s*.05,0,0,7);g.fill()})}
+  if(id==='dev'){const T=performance.now()/1000;g.fillStyle='#06120a';g.fillRect(x,y,w,h);
+    g.font=`700 ${Math.max(5,Math.round(s*.075))}px monospace`;g.textAlign='center';g.textBaseline='middle';
+    for(let k=0;k<6;k++){const px=x+w*(k+.5)/6;for(let j=0;j<5;j++){const yy=y-s*.05+((j*h/4+T*s*.22*(1+(k%3)*.35)+k*s*.07)%(h+s*.1));g.fillStyle=`rgba(57,255,136,${.18+.3*((j+k)%3)})`;g.fillText(((k*7+j*3+Math.floor(T*3))%2)?'1':'0',px,yy)}}
+    g.strokeStyle='#39ff88';g.lineWidth=Math.max(1,s*.022);g.shadowColor='#39ff88';g.shadowBlur=s*.08;g.strokeRect(x+s*.025,y+s*.025,w-s*.05,h-s*.05);g.shadowBlur=0}
   g.restore();
 }
 function drawHead(g,av,s,face,helm,vis,c,L){
@@ -247,18 +254,21 @@ function astro(x,y,c,L,bob,face,name,fit,sz){
   const s=sz||PP,g=CTX||cx;g.save();g.translate(x,y+Math.sin(bob)*s*.04);
   const sid=fit?fit.suit:'branco',it=ITEM('suit',sid),av=(fit&&fit.av)||'astro';
   const dark=['preto','dourado','roxo'].includes(sid),helm=it.h||(dark?it.v:'#f6f7fb'),vis=fit?visorStyle(g,fit.visor,s):'#141c32';
-  const FUN=sid==='fundador',TT=performance.now()/1000;
+  const FUN=sid==='fundador',DEV=sid==='dev',TT=performance.now()/1000;
   if(FUN){const ag=g.createRadialGradient(0,s*.28,0,0,s*.28,s*.5);ag.addColorStop(0,'#ffcd3c88');ag.addColorStop(1,'#ffcd3c00');g.fillStyle=ag;g.beginPath();g.ellipse(0,s*.28,s*.5,s*.16,0,0,7);g.fill()}
+  else if(DEV){const ag=g.createRadialGradient(0,s*.28,0,0,s*.28,s*.5);ag.addColorStop(0,'#39ff8877');ag.addColorStop(1,'#39ff8800');g.fillStyle=ag;g.beginPath();g.ellipse(0,s*.28,s*.5,s*.16,0,0,7);g.fill()}
   else{g.fillStyle='#0007';g.beginPath();g.ellipse(0,s*.32,s*.3,s*.09,0,0,7);g.fill()}
   if(FUN&&fit&&fit.cape){g.fillStyle='#5b1fa8';g.beginPath();g.moveTo(-s*.2,-s*.1);g.quadraticCurveTo(-s*.34-Math.sin(TT*3)*s*.03,s*.18,-s*.3,s*.36);g.lineTo(s*.3,s*.36);g.quadraticCurveTo(s*.34+Math.sin(TT*3)*s*.03,s*.18,s*.2,-s*.1);g.fill();g.fillStyle='#ffcd3c';g.fillRect(-s*.3,s*.33,s*.6,s*.03)}
   drawSuit(g,sid,it.v,s);
-  if(FUN){g.fillStyle='#ffcd3c';g.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r=k%2?s*.035:s*.085;g.lineTo(Math.cos(a)*r,s*.05+Math.sin(a)*r)}g.fill()}else{g.fillStyle=c;g.fillRect(-s*.1,-s*.02,s*.2,s*.12)}
-  const onVisor=drawHead(g,av,s,face,FUN&&av==='astro'?'#1a1f4a':helm,vis,c,L);
+  if(FUN){g.fillStyle='#ffcd3c';g.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r=k%2?s*.035:s*.085;g.lineTo(Math.cos(a)*r,s*.05+Math.sin(a)*r)}g.fill()}else if(DEV){g.fillStyle='#000d';g.beginPath();g.roundRect(-s*.14,-s*.03,s*.28,s*.15,s*.03);g.fill();g.fillStyle='#39ff88';g.font=`700 ${Math.round(s*.1)}px monospace`;g.textAlign='center';g.textBaseline='middle';g.fillText('</>',0,s*.045)}else{g.fillStyle=c;g.fillRect(-s*.1,-s*.02,s*.2,s*.12)}
+  const onVisor=drawHead(g,av,s,face,FUN&&av==='astro'?'#1a1f4a':DEV&&av==='astro'?'#0a1c10':helm,vis,c,L);
+  if(DEV&&(av==='astro'||av==='gato')){g.strokeStyle='#39ff88';g.lineWidth=Math.max(1.5,s*.035);g.shadowColor='#39ff88';g.shadowBlur=s*.1;g.beginPath();g.arc(0,-s*.3,s*.26,0,7);g.stroke();g.shadowBlur=0}
+  if(DEV){const gl=['{','}','</>',';','01'];g.textAlign='center';g.textBaseline='middle';g.font=`700 ${Math.round(s*.11)}px monospace`;for(let k=0;k<5;k++){const a=TT*1.3+k*1.256,rx=Math.cos(a)*s*.44,ry=Math.sin(a)*s*.14-s*.05;g.fillStyle=`rgba(57,255,136,${.5+.45*Math.sin(TT*3+k)})`;g.fillText(gl[k],rx,ry)}}
   if(FUN&&(av==='astro'||av==='gato')){g.strokeStyle='#ffcd3c';g.lineWidth=Math.max(1.5,s*.035);g.beginPath();g.arc(0,-s*.3,s*.26,0,7);g.stroke();g.fillStyle='#ffffff66';g.beginPath();g.ellipse(face*s*.05-s*.07,-s*.35,s*.05,s*.025,-.5,0,7);g.fill()}
   if(FUN){for(let k=0;k<5;k++){const a=TT*1.6+k*1.256,rx=Math.cos(a)*s*.42,ry=Math.sin(a)*s*.14-s*.05+Math.sin(TT*4+k)*s*.05;const r=Math.max(1,s*.025*(1+.5*Math.sin(TT*6+k)));g.fillStyle='#ffe58a';g.beginPath();g.moveTo(rx,ry-r*2);g.lineTo(rx+r*.6,ry);g.lineTo(rx,ry+r*2);g.lineTo(rx-r*.6,ry);g.fill()}}
   if(fit)drawAcc(g,fit.acc,s);
   g.textAlign='center';g.textBaseline='middle';
-  if(onVisor){g.fillStyle=c;g.font=`700 ${Math.round(s*.2)}px "Chakra Petch",sans-serif`;g.fillText(L,face*s*.05,-s*.28)}
+  if(onVisor){g.fillStyle=DEV?'#39ff88':c;g.font=`700 ${Math.round(s*.2)}px "Chakra Petch",sans-serif`;g.fillText(L,face*s*.05,-s*.28)}
   else if(!FUN){g.fillStyle='#0b0814';g.font=`700 ${Math.round(s*.11)}px "Chakra Petch",sans-serif`;g.fillText(L,0,s*.04)}
   if(name){g.font=`600 ${Math.round(s*.24)}px Rubik,sans-serif`;const w=g.measureText(name).width+12;g.fillStyle='#0b0814d0';g.beginPath();g.roundRect(-w/2,-s*.9,w,s*.3,6);g.fill();g.fillStyle='#fff';g.fillText(name,0,-s*.75)}
   g.restore();
@@ -470,7 +480,7 @@ const SHOP=[
  {s:'acc',id:'oculos',n:'Óculos escuros',p:90},{s:'acc',id:'cowboy',n:'Chapéu de cowboy',p:150},{s:'acc',id:'bruxa',n:'Chapéu de bruxa',p:180},{s:'acc',id:'aureola',n:'Auréola',p:230},
  {s:'pet',id:'gato',n:'Gatinho espacial',p:250},{s:'pet',id:'drone',n:'Drone',p:220},{s:'pet',id:'criatura',n:'Mini-criatura',p:500},
  {s:'av',id:'astro',n:'Astronauta',p:0},{s:'av',id:'robo',n:'Robô',p:150},{s:'av',id:'alien',n:'Alienígena',p:200},{s:'av',id:'gato',n:'Gato astronauta',p:230},{s:'av',id:'caveira',n:'Caveira',p:260},{s:'av',id:'capivara',n:'Capivara astronauta',p:300},
- {s:'suit',id:'fundador',n:'Traje Fundador ★ Lendário',p:0,v:'#1f3b82',ex:2},{s:'acc',id:'coroacmd',n:'Coroa de Comandante',p:0,ex:3},{s:'pet',id:'nave',n:'Mini-nave',p:0,ex:3},
+ {s:'suit',id:'fundador',n:'Traje Fundador ★ Lendário',p:0,v:'#1f3b82',ex:2},{s:'acc',id:'coroacmd',n:'Coroa de Comandante',p:0,ex:3},{s:'pet',id:'nave',n:'Mini-nave',p:0,ex:3},{s:'suit',id:'dev',n:'Traje DEV </> Único',p:0,v:'#06120a',h:'#0a1c10',ex:9,hid:1},
 ];
 const PIX_KEY='a31a1096-39d9-45b8-a4b2-dd62c2f2333f';
 const PIX_CC='00020126580014BR.GOV.BCB.PIX0136a31a1096-39d9-45b8-a4b2-dd62c2f2333f5204000053039865802BR5925Lucas Jose da Silva Corde6009SAO PAULO62140510f5vcAvbRZI630403D8';
@@ -509,10 +519,11 @@ let SAVE_T=null,Q=Promise.resolve();
 function queued(fn){const p=Q.then(fn,fn);Q=p.catch(()=>{});return p}
 function syncFrom(data,sup){const w=norm(data);if(!w)return;w.sup=sup||0;WAL=w;WAL.ts=Date.now();const j=JSON.stringify(WAL);MEM[me.u]=j;ST.set('nb_w_'+me.u,j);$('coins').textContent=WAL.c}
 async function doSave(){if(!me||!me.tok)return;const r=await rpc('nb_save',{p_user:me.u,p_token:me.tok,p_data:Object.assign({},WAL)});
-  if(r&&r.ok){if(typeof r.sup==='number')WAL.sup=r.sup;$('svst')&&($('svst').textContent='salvo na nuvem')}
+  if(r&&r.ok){if(typeof r.sup==='number')WAL.sup=r.sup;$('svst')&&($('svst').textContent='salvo na nuvem');if(r.gift)applyGift(r.gift)}
   else if(r&&r.err==='sync'&&r.data){syncFrom(r.data,r.sup);toast('Progresso sincronizado','Tuas moedas foram ajustadas com o servidor da nave.',3200)}
   else if(r&&r.err==='auth'){toast('Sessão expirada','Saia e entre de novo pra continuar salvando.',3500)}
   else{$('svst')&&($('svst').textContent='sem internet: salvo no aparelho')}}
+function applyGift(g){WAL.c+=(+g.c||0);(g.items||[]).forEach(k=>{if(!WAL.own.includes(k))WAL.own.push(k)});if(g.eq)Object.assign(WAL.eq,g.eq);wsave();sfx('coin');toast('Presente da moderação',g.msg||('+'+fmt(+g.c||0)+' moedas'),6000)}
 function cloudSave(){if(!me||!me.tok)return;clearTimeout(SAVE_T);SAVE_T=setTimeout(()=>queued(doSave),1200)}
 function flushSave(){if(!me||!me.tok)return Promise.resolve();clearTimeout(SAVE_T);return queued(doSave)}
 /* storage: memory + localStorage + cookie + IndexedDB, newest wins */
@@ -641,7 +652,7 @@ function gShop(tab='suit'){
   if(tab==='apoio')return gApoio();
   openMG(`<h2>Armário de trajes</h2><p><i class="coin"></i><b id="sc">${WAL.c}</b> moedas. Ganhe mais nos minijogos espalhados pela nave.</p>
    <div class="tabs">${TABS.map(([k,n])=>`<button data-t="${k}" class="${k===tab?'on':''}">${n}</button>`).join('')}</div>
-   <div class="items">${SHOP.filter(i=>i.s===tab).map(i=>{const own=WAL.own.includes(i.s+':'+i.id),eq=WAL.eq[i.s]===i.id;
+   <div class="items">${SHOP.filter(i=>i.s===tab&&(!i.hid||WAL.own.includes(i.s+':'+i.id))).map(i=>{const own=WAL.own.includes(i.s+':'+i.id),eq=WAL.eq[i.s]===i.id;
      return `<div class="it ${eq?'eq':''}"><canvas data-pv="${i.s}:${i.id}" width="144" height="144"></canvas><b>${esc(i.n)}</b>${eq?'<button disabled>Usando</button>':own?`<button data-eq="${i.s}:${i.id}">Usar</button>`:i.ex?`<button data-t="apoio">Exclusivo de apoiador</button>`:`<button class="y" data-buy="${i.s}:${i.id}"><i class="coin"></i>${i.p}</button>`}</div>`}).join('')}</div>
    <div class="row"><span>Salvo neste aparelho</span><button data-close>Fechar</button></div>`);
   document.querySelectorAll('[data-pv]').forEach(c=>{const [sl,id]=c.dataset.pv.split(':');const fit=Object.assign({},WAL.eq,{[sl]:id});const g=c.getContext('2d');CTX=g;
@@ -778,7 +789,7 @@ function jump(){sfx('scare');scareLock=1.2;blackout=0;creature=null;const s=$('s
 
 function loop(ts){
   if(!running)return;const t=ts/1000,dt=Math.min(.05,t-(last||t));last=t;
-  step(dt);liveFrame(dt);if(!MG)scareTick(t,dt);hud();spotTick();draw(t);soundTick();
+  step(dt);liveFrame(dt);if(!MG&&!CH.open)scareTick(t,dt);hud();spotTick();draw(t);soundTick();
   if(toastT&&performance.now()>toastT){$('toast').classList.remove('on');toastT=0}
   requestAnimationFrame(loop);
 }
@@ -792,16 +803,16 @@ function drawBubbles(s){const now=performance.now(),placed=[];
     let p,q;const rp=RP[k];if(k==='me'){p=W/2;q=H/2-s*.95}else if(rp){p=(rp.x-P.x)*s+W/2;q=(rp.y-P.y)*s+H/2-s*.95}else if(b.si>=0){const [x,y]=seatPos(b.si);p=(x-P.x)*s+W/2;q=(y-P.y)*s+H/2-s*.46}else continue;
     if(p<-220||p>W+220||q<-90||q>H+90)continue;
     const fs=Math.max(12,Math.min(16,Math.round(s*.21)));cx.font=`600 ${fs}px Rubik,sans-serif`;cx.textAlign='center';cx.textBaseline='middle';
-    const w=cx.measureText(b.t).width+20,h=fs+14;let top=q-h-7;
-    for(let n=0;n<6;n++){const hit=placed.find(r=>p-w/2<r.x+r.w+4&&p+w/2>r.x-4&&top<r.y+r.h+4&&top+h>r.y-4);if(!hit)break;top=hit.y-h-6}
-    placed.push({x:p-w/2,y:top,w,h});cx.save();cx.globalAlpha=Math.min(1,(b.until-now)/500);
-    cx.fillStyle='#fff';cx.beginPath();cx.roundRect(p-w/2,top,w,h,10);cx.fill();
+    const w=cx.measureText(b.t).width+20,h=fs+14;let top=q-h-7;const bx=Math.max(w/2+4,Math.min(W-w/2-4,p));
+    for(let n=0;n<6;n++){const hit=placed.find(r=>bx-w/2<r.x+r.w+4&&bx+w/2>r.x-4&&top<r.y+r.h+4&&top+h>r.y-4);if(!hit)break;top=hit.y-h-6}
+    placed.push({x:bx-w/2,y:top,w,h});cx.save();cx.globalAlpha=Math.min(1,(b.until-now)/500);
+    cx.fillStyle='#fff';cx.beginPath();cx.roundRect(bx-w/2,top,w,h,10);cx.fill();
     if(top>q-h-8){cx.beginPath();cx.moveTo(p-7,q-8);cx.lineTo(p+7,q-8);cx.lineTo(p,q);cx.fill()}else{cx.strokeStyle='#ffffffaa';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(p,top+h);cx.lineTo(p,q-2);cx.stroke()}
-    cx.fillStyle='#120d1c';cx.fillText(b.t,p,top+h/2);cx.restore()}}
+    cx.fillStyle='#120d1c';cx.fillText(b.t,bx,top+h/2);cx.restore()}}
 const fmtT=(iso,full)=>{try{return new Date(iso).toLocaleString('pt-BR',full?{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}:{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
 function chatBadge(){const b=$('chat');if(!b)return;b.textContent=CH.unread?`Chat da nave (${Math.min(99,CH.unread)})`:'Chat da nave';b.classList.toggle('unr',CH.unread>0)}
 function chatSched(ms){clearTimeout(CH.timer);CH.timer=setTimeout(chatPoll,ms)}
-function chatReset(){clearTimeout(CH.timer);Object.assign(CH,{last:0,open:false,list:[],seen:new Set(),unread:0,first:true,busy:false,sel:null});chatBadge()}
+function chatReset(){clearTimeout(CH.timer);if($('chatp'))chatClose();Object.assign(CH,{last:0,open:false,list:[],seen:new Set(),unread:0,first:true,busy:false,sel:null});chatBadge()}
 const RP={},LIVE={trail:[],trailT:0,move:0,input:performance.now(),sent:false,away:false};
 async function crewOf(u){const h=await hash(u);return DATA.d[h]||null}
 function liveFrame(dt){const now=performance.now();
@@ -829,7 +840,7 @@ async function chatPoll(){
   let path=null;if(!away&&(LIVE.trail.length||!LIVE.sent)){if(!LIVE.trail.length)LIVE.trail.push([Math.round(P.x*10),Math.round(P.y*10)]);path=LIVE.trail.flat();LIVE.trail.length=0;LIVE.sent=true}
   CH.busy=true;const u=me.u,r=await rpc('nb_tick',{p_user:me.u,p_token:me.tok,p_path:path,p_f:P.face,p_away:away,p_after:CH.last});CH.busy=false;
   if(!running||!me||me.u!==u)return;
-  if(r&&r.ok&&r.c&&r.c.ok){onPres(r.p||[]);const c=r.c;CH.adm=!!c.adm;CH.isOpen=c.open!==false;CH.on=+c.on||0;
+  if(r&&r.ok&&r.c&&r.c.ok){if(r.g)cloudSave();onPres(r.p||[]);const c=r.c;CH.adm=!!c.adm;CH.isOpen=c.open!==false;CH.on=+c.on||0;
     if($('onl'))$('onl').textContent='● '+CH.on+' online agora';
     const fresh=(c.msgs||[]).filter(m=>!CH.seen.has(m.id));
     fresh.forEach(m=>{CH.seen.add(m.id);CH.list.push(m);if(m.id>CH.last)CH.last=m.id});
@@ -839,16 +850,16 @@ async function chatPoll(){
     CH.first=false;if(CH.open){if(fresh.length||rm)chatRender();else chatHead()}chatBadge();
   }else if(r&&r.err==='auth')return;
   else if(path&&!(r&&r.err==='slow'))LIVE.sent=false;
-  const moving=performance.now()-LIVE.move<2500;chatSched(away?8000:CH.open?3000:moving?1200:3500);
+  const moving=performance.now()-LIVE.move<2500;chatSched(away?8000:moving?1200:CH.open?3000:3500);
 }
-function chatHead(){const o=$('chon');if(o)o.textContent=CH.isOpen?`${CH.on} tripulante${CH.on===1?'':'s'} online agora`:'Chat fechado pelo comando da nave';
+function chatHead(){const o=$('chon');if(o)o.textContent=CH.isOpen?`● ${CH.on} online`:'Fechado pela moderação';
   const t=$('chtg');if(t){t.style.display=CH.adm?'':'none';t.textContent=CH.isOpen?'Fechar chat':'Abrir chat'}}
 function chatActs(m){let h='';if(!m.me&&!m.adm)h+='<button type="button" data-a="rep">Denunciar</button>';
   if(CH.adm&&!m.adm)h+='<button type="button" data-a="hide">Apagar</button><button type="button" data-a="m60">Silenciar 1h</button><button type="button" data-a="m1440">Silenciar 1 dia</button>';
   return h?`<div class="cma">${h}</div>`:''}
 function chatRender(){const l=$('chl');if(!l)return;const bottom=l.scrollHeight-l.scrollTop-l.clientHeight<70;
-  l.innerHTML=CH.list.length?CH.list.map(m=>`<div class="cm${m.me?' me':''}${m.adm?' adm':''}" data-id="${+m.id}"><b>${m.sup?'<span class="st">★</span> ':''}@${esc(m.u)}${m.adm?'<span class="bd">COMANDO</span>':''}<time>${esc(fmtT(m.at))}</time></b>${esc(m.msg)}${CH.sel===m.id?chatActs(m):''}</div>`).join('')
-    :'<div class="chsys">Ninguém falou ainda. Manda um oi pra tripulação.</div>';
+  l.innerHTML='<div class="chsys">Respeito a bordo: sem palavrão, links, telefone ou pedir contato. Toque numa mensagem pra denunciar.</div>'+(CH.list.length?CH.list.map(m=>`<div class="cm${m.me?' me':''}${m.adm?' adm':''}" data-id="${+m.id}"><b>${m.sup?'<span class="st">★</span> ':''}@${esc(m.u)}${m.adm?'<span class="bd">MODERADOR</span>':''}<time>${esc(fmtT(m.at))}</time></b>${esc(m.msg)}${CH.sel===m.id?chatActs(m):''}</div>`).join('')
+    :'<div class="chsys">Ninguém falou ainda. Manda um oi pra tripulação.</div>');
   chatHead();if(bottom||CH.stick){l.scrollTop=l.scrollHeight;CH.stick=false}}
 function chatMsg(t){const e=$('chst');if(e)e.textContent=t||''}
 const CHWHY={link:'Links não são permitidos no chat.',phone:'Não compartilhe número de telefone aqui.',contact:'Pra segurança de todos, nada de pedir contato, foto, idade ou endereço.',word:'Mensagem bloqueada: palavrão ou ofensa. Respeito a bordo.'};
@@ -856,7 +867,7 @@ async function chatSend(){const i=$('chi');if(!i)return;const t=i.value.trim();i
   CH.sending=true;$('chs').disabled=true;const r=await rpc('nb_chat_send',{p_user:me.u,p_token:me.tok,p_msg:t});CH.sending=false;if($('chs'))$('chs').disabled=false;
   if(r&&r.ok){i.value='';CH.seen.add(r.id);CH.list.push({id:r.id,u:me.u,sup:r.sup,adm:r.adm,msg:r.msg,at:r.at,me:true});CH.list.sort((a,b)=>a.id-b.id);CH.stick=true;chatRender();bubble('me',r.msg);sfx('ok');
     chatMsg(r.help?'Se você está passando por um momento difícil, você não está sozinho. Fale com alguém de confiança ou ligue 188 (CVV), de graça, 24h por dia.':'');return}
-  sfx('bad');chatMsg(!r?'Sem conexão. Tente de novo.':r.err==='blocked'?(CHWHY[r.why]||'Mensagem bloqueada.'):r.err==='muted'?`O comando te silenciou até ${fmtT(r.until,1)}.`:r.err==='slow'?'Calma, tripulante: espere uns segundos.':r.err==='repeat'?'Você já mandou essa mensagem.':r.err==='closed'?'O chat está fechado pelo comando agora.':r.err==='auth'?'Sessão expirada: saia e entre de novo.':r.err==='len'?'Mensagem muito longa (máximo 200 letras).':'Sem conexão. Tente de novo.')}
+  sfx('bad');chatMsg(!r?'Sem conexão. Tente de novo.':r.err==='blocked'?(CHWHY[r.why]||'Mensagem bloqueada.'):r.err==='muted'?`A moderação te silenciou até ${fmtT(r.until,1)}.`:r.err==='slow'?'Calma, tripulante: espere uns segundos.':r.err==='repeat'?'Você já mandou essa mensagem.':r.err==='closed'?'O chat está fechado pela moderação agora.':r.err==='auth'?'Sessão expirada: saia e entre de novo.':r.err==='len'?'Mensagem muito longa (máximo 200 letras).':'Sem conexão. Tente de novo.')}
 async function chatAct(a,id){
   if(a==='rep'){const r=await rpc('nb_chat_report',{p_user:me.u,p_token:me.tok,p_id:id});
     if(r&&r.ok){const i=CH.list.findIndex(m=>m.id===id);if(i>=0)CH.list.splice(i,1);chatMsg('Denúncia enviada. Obrigado por proteger a nave.')}else chatMsg('Não deu pra denunciar agora. Tente de novo.')}
@@ -865,20 +876,16 @@ async function chatAct(a,id){
   CH.sel=null;chatRender()}
 function gChat(){
   if(!me.tok){openMG('<h2>Chat da nave</h2><p>O chat precisa de internet e do login com teu @ e senha. Saia e entre de novo quando a conexão voltar.</p><div class="row"><span></span><button data-close>Fechar</button></div>');return}
-  CH.open=true;CH.unread=0;CH.sel=null;CH.stick=true;chatBadge();
-  openMG(`<div class="chh"><h2>Chat da nave</h2><button type="button" id="chtg" style="display:none">Fechar chat</button></div><div class="chon" id="chon">Conectando…</div>
-   <div class="chl" id="chl" role="log" aria-live="polite" aria-label="Mensagens da tripulação"></div><div class="chsys" id="chst" aria-live="polite"></div>
-   <form class="chf" id="chf"><input id="chi" maxlength="200" placeholder="Fala com a tripulação…" autocomplete="off" enterkeyhint="send" aria-label="Tua mensagem"><button class="y" id="chs">Enviar</button></form>
-   <p class="chr">Respeito a bordo: sem palavrão, links, telefone ou pedir contato. Toque numa mensagem pra denunciar.</p>
-   <div class="row" style="margin-top:6px"><span></span><button data-close>Fechar</button></div>`,()=>{CH.open=false;CH.sel=null;$('mgb').classList.remove('chatbox');chatSched(9000)});
-  $('mgb').classList.add('chatbox');chatRender();
-  $('chf').onsubmit=e=>{e.preventDefault();chatSend()};
-  ['keydown','keyup'].forEach(ev=>$('chi').addEventListener(ev,e=>e.stopPropagation()));
-  $('chl').onclick=e=>{const c=e.target.closest('.cm');if(!c)return;const id=+c.dataset.id,b=e.target.closest('button[data-a]');if(b){chatAct(b.dataset.a,id);return}CH.sel=CH.sel===id?null:id;chatRender()};
-  $('chtg').onclick=async()=>{const r=await rpc('nb_chat_mod',{p_user:me.u,p_token:me.tok,p_act:CH.isOpen?'close':'open',p_id:null,p_min:null});
-    if(r&&r.ok){CH.isOpen=!CH.isOpen;chatHead();chatMsg(CH.isOpen?'Chat aberto pra tripulação.':'Chat fechado: só o comando pode falar.')}};
-  chatPoll();
+  CH.open=true;CH.unread=0;CH.sel=null;CH.stick=true;chatBadge();chatMsg('');
+  $('game').classList.add('chatting');$('chatp').style.display='flex';chatRender();chatSched(300);
 }
+function chatClose(){CH.open=false;CH.sel=null;$('game').classList.remove('chatting');$('chatp').style.display='none';try{$('chi').blur()}catch(e){}}
+$('chx').onclick=chatClose;
+$('chf').onsubmit=e=>{e.preventDefault();chatSend()};
+['keydown','keyup'].forEach(ev=>$('chi').addEventListener(ev,e=>{e.stopPropagation();if(ev==='keydown'&&e.key==='Escape')chatClose()}));
+$('chl').onclick=e=>{const c=e.target.closest('.cm');if(!c)return;const id=+c.dataset.id,b=e.target.closest('button[data-a]');if(b){chatAct(b.dataset.a,id);return}CH.sel=CH.sel===id?null:id;chatRender()};
+$('chtg').onclick=async()=>{const r=await rpc('nb_chat_mod',{p_user:me.u,p_token:me.tok,p_act:CH.isOpen?'close':'open',p_id:null,p_min:null});
+  if(r&&r.ok){CH.isOpen=!CH.isOpen;chatHead();chatMsg(CH.isOpen?'Chat aberto pra tripulação.':'Chat fechado: só a moderação pode falar.')}};
 $('chat').onclick=()=>{audioInit();gChat()};
 
 /* ---------- start ---------- */
@@ -906,7 +913,7 @@ async function enter(raw){
     if(!/^[0-9]{4}$/.test(pin)){$('msg').innerHTML='Digite tua <b>senha de 4 números</b>. Se é a primeira vez, invente uma e guarde.';$('pin').focus();return}
     $('msg').textContent='Conectando à nave…';
     const r=await rpc('nb_login',{p_user:u,p_pin:pin});
-    if(r&&r.ok){start(u,v,k,r);if(r.new)later2(()=>toast('Senha criada','Guarde teus 4 números: com eles teu progresso volta em qualquer celular.',4500),5200);return}
+    if(r&&r.ok){start(u,v,k,r);if(r.gift)later2(()=>{toast('Presente da moderação',r.gift.msg||('+'+fmt(+r.gift.c||0)+' moedas'),6000);sfx('coin')},5600);if(r.new)later2(()=>toast('Senha criada','Guarde teus 4 números: com eles teu progresso volta em qualquer celular.',4500),5200);return}
     if(r&&r.err==='wrong_pin'){$('msg').innerHTML=`Senha errada. ${(+r.left)>0?`Restam ${+r.left} tentativa${(+r.left)>1?'s':''}.`:'Próxima errada bloqueia o acesso por um tempo.'} Esqueceu? Manda DM pro <b>@navebrasill</b>.`;return}
     if(r&&r.err==='locked'){const mn=Math.ceil((+r.wait||600)/60);$('msg').textContent=`Muitas tentativas. Tente de novo em ${mn>=90?Math.ceil(mn/60)+' horas':mn+' min'}.`;return}
     $('msg').innerHTML='Sem conexão com a nave agora. <button class="go" id="off" type="button" style="margin-top:8px;width:100%">Jogar sem salvar na nuvem</button>';
