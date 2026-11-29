@@ -831,12 +831,13 @@ function onPres(list){const seen=new Set();
     else if(seq!==r.seq){for(let i=0;i+1<path.length;i+=2)r.q.push([path[i]/10,path[i+1]/10]);r.seq=seq}
     r.sup=+sup||0;r.eq=Array.isArray(eq)&&eq[0]?{suit:eq[0]||'branco',visor:eq[1]||'escuro',acc:eq[2]||'nada',pet:eq[3]||'nada',av:eq[4]||'astro',cape:r.sup>=3}:null}
   for(const u in RP)if(!seen.has(u))delete RP[u]}
-function liveReset(){for(const u in RP)delete RP[u];Object.assign(LIVE,{trail:[],last:null,sent:false,away:false,input:performance.now()})}
+['pointerdown','keydown','touchstart','wheel'].forEach(ev=>addEventListener(ev,()=>{LIVE.input=performance.now()},{capture:true,passive:true}));
+function liveReset(){for(const u in RP)delete RP[u];Object.assign(LIVE,{trail:[],last:null,sent:false,away:false,authWarn:0,input:performance.now()})}
 async function chatPoll(){
   if(!running||!me||!me.tok)return;
   if(document.hidden){chatSched(6000);return}
   if(CH.busy){chatSched(1000);return}
-  const now=performance.now(),away=now-LIVE.input>120000;if(LIVE.away&&!away)LIVE.sent=false;LIVE.away=away;
+  const now=performance.now(),away=now-LIVE.input>300000;if(LIVE.away&&!away)LIVE.sent=false;LIVE.away=away;
   let path=null;if(!away&&(LIVE.trail.length||!LIVE.sent)){if(!LIVE.trail.length)LIVE.trail.push([Math.round(P.x*10),Math.round(P.y*10)]);path=LIVE.trail.flat();LIVE.trail.length=0;LIVE.sent=true}
   CH.busy=true;const u=me.u,r=await rpc('nb_tick',{p_user:me.u,p_token:me.tok,p_path:path,p_f:P.face,p_away:away,p_after:CH.last});CH.busy=false;
   if(!running||!me||me.u!==u)return;
@@ -848,8 +849,9 @@ async function chatPoll(){
     CH.list.sort((a,b)=>a.id-b.id);if(CH.list.length>120)CH.list.splice(0,CH.list.length-120);
     if(!CH.first)for(const m of fresh){if(m.me)continue;const si=await seatOf(m.u);bubble(m.u,m.msg,si);if(!CH.open)CH.unread++}
     CH.first=false;if(CH.open){if(fresh.length||rm)chatRender();else chatHead()}chatBadge();
-  }else if(r&&r.err==='auth')return;
-  else if(path&&!(r&&r.err==='slow'))LIVE.sent=false;
+  }else if(r&&r.err==='auth'){if(!LIVE.authWarn){LIVE.authWarn=1;toast('Sessão encerrada','Teu @ entrou em outro aparelho. Saia e entre de novo pra aparecer pros outros.',5000)}return}
+  else if(path&&r&&r.err==='slow'){const pts=[];for(let i=0;i+1<path.length;i+=2)pts.push([path[i],path[i+1]]);LIVE.trail=pts.concat(LIVE.trail).slice(-24)}
+  else if(path)LIVE.sent=false;
   const moving=performance.now()-LIVE.move<2500;chatSched(away?8000:moving?1200:CH.open?3000:3500);
 }
 function chatHead(){const o=$('chon');if(o)o.textContent=CH.isOpen?`● ${CH.on} online`:'Fechado pela moderação';
