@@ -87,6 +87,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 .track .n{position:absolute;top:0;bottom:0;width:4px;background:#fff;box-shadow:0 0 10px #fff}
 .tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}
 .tabs button{min-height:40px!important;padding:0 12px!important;flex:none}
+.tsm{display:grid;grid-template-columns:repeat(4,1fr);overflow:visible}.tsm button{padding:0 2px!important;font-size:12.5px!important;min-width:0}
 .tabs button.on{background:#a45bff!important}
 .items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .it{background:#0b0814;border-radius:14px;padding:10px;text-align:center;border:2px solid transparent}
@@ -722,7 +723,8 @@ function gApoio(){
     <div style="text-align:center;margin-top:10px"><img src="${PIX_QR}" alt="QR code Pix da Nave Brasil" style="width:180px;height:180px;border-radius:10px;background:#fff;padding:6px"><div style="font-size:12px;color:var(--mute)">Escaneie de outro aparelho ou use o Copia e Cola no app do teu banco. Digite o valor do nível.</div></div></div>
    <div class="it" style="text-align:left;margin-top:10px"><b>Resgatar código</b><div style="display:flex;gap:8px;margin-top:6px"><input id="rc" placeholder="NAVE-XXXX-XXXX" autocapitalize="characters" style="flex:1;background:#1d1729;border-radius:10px;padding:10px;min-width:0;width:auto"><button class="y" id="rb2" style="width:auto;flex:none;margin-top:0">Resgatar</button></div><div id="rm" style="font-size:14px;color:var(--mute);margin-top:6px"></div></div>
    <p style="font-size:12px;margin-top:10px">Apoio voluntário ao projeto. Itens e moedas ficam salvos neste aparelho. Menores de 18 anos só com autorização dos responsáveis.</p>
-   <div class="row"><span></span><button data-close>Fechar</button></div>`);
+   <div class="row"><button type="button" id="supwall" style="width:auto">⭐ Mural de apoiadores</button><button data-close>Fechar</button></div>`);
+  if($('supwall'))$('supwall').onclick=e=>{e.stopPropagation();closeMG();gRank('sup')};
   $('mgb').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
     if(b.dataset.t&&b.dataset.t!=='apoio')return gShop(b.dataset.t);
     if(b.id==='cpk'){try{await navigator.clipboard.writeText(PIX_KEY);b.textContent='Chave copiada'}catch(err){b.textContent='Copie a chave acima'}}
@@ -733,7 +735,7 @@ function gApoio(){
       const t=r.tier,T=TIERS[t];T.it.forEach(k=>{if(!WAL.own.includes(k))WAL.own.push(k)});WAL.sup=Math.max(WAL.sup,r.sup||t);
       if(r.already){wsave();$('rm').textContent='Esse código já é teu: itens de apoiador restaurados.';gApoio();return}
       WAL.c+=r.coins;T.it.forEach(k=>{const [sl,id]=k.split(':');WAL.eq[sl]=id});wsave();sfx('coin');
-      toast('Obrigado, '+T.n+'!','+'+fmt(r.coins)+' moedas e itens exclusivos liberados. Teu apoio ficou salvo no teu @.',5200);gApoio();return}
+      toast('Obrigado, '+T.n+'!','+'+fmt(r.coins)+' moedas e itens exclusivos liberados. Quer teu @ no mural? 🏆 Ranking › Apoiadores.',6500);gApoio();return}
     if(b.id==='rb2'){sfx('bad');$('rm').textContent='Pra resgatar, entre com teu @ e senha com internet ligada.'}};
 }
 
@@ -806,12 +808,23 @@ function gCard(){
 /* ================= SALA DE JOGOS ================= */
 const fmtMs=ms=>{ms=Math.max(0,Math.round(ms));const m=Math.floor(ms/60000),s=Math.floor(ms/1000)%60,c=Math.floor(ms/10)%100;return `${m}:${String(s).padStart(2,'0')}.${String(c).padStart(2,'0')}`};
 async function gRank(tab){tab=tab||'xp';
-  const note=tab==='xp'?'Teu nível sobe quando você compra trajes, visores, acessórios, pets e avatares na Loja: cada moeda gasta vira 1 XP.':tab==='coins'?'Quem tem mais moedas guardadas na nave.':'Melhores tempos da Corrida Estelar, na Sala de Jogos.';
-  openMG(`<h2>🏆 Ranking da tripulação</h2><div class="tabs">${[['xp','Nível'],['coins','Moedas'],['race','Corrida']].map(([k,n])=>`<button type="button" data-rt="${k}" class="${k===tab?'on':''}">${n}</button>`).join('')}</div>
+  const note=tab==='xp'?'Teu nível sobe quando você compra trajes, visores, acessórios, pets e avatares na Loja: cada moeda gasta vira 1 XP.':tab==='coins'?'Quem tem mais moedas guardadas na nave.':tab==='sup'?'Quem apoiou a nave com Pix, do maior nível pro menor. Só aparece no mural quem escolhe aparecer.':'Melhores tempos da Corrida Estelar, na Sala de Jogos.';
+  openMG(`<h2>🏆 Ranking da tripulação</h2><div class="tabs tsm">${[['xp','Nível'],['coins','Moedas'],['race','Corrida'],['sup','Apoiadores']].map(([k,n])=>`<button type="button" data-rt="${k}" class="${k===tab?'on':''}">${n}</button>`).join('')}</div>
     <p style="font-size:13.5px;margin:8px 0">${note}</p><div id="rkl" style="min-height:180px">Carregando…</div><div class="row"><span></span><button data-close>Fechar</button></div>`);
   $('mgb').onclick=e=>{const b=e.target.closest('[data-rt]');if(b&&b.dataset.rt!==tab)gRank(b.dataset.rt)};
   if(!me.tok){$('rkl').textContent='O ranking precisa de internet e do login com teu @ e senha.';return}
   if(tab==='race'){const t=await rpc('nb_race_top',{p_user:me.u,p_token:me.tok});if($('rkl'))$('rkl').innerHTML=rankHTML(t);return}
+  if(tab==='sup'){const r=await rpc('nb_sup_wall',{p_user:me.u,p_token:me.tok});if(!$('rkl'))return;
+    if(!r||!r.ok){$('rkl').textContent='Mural indisponível agora. Tente de novo.';return}
+    const L=r.list||[];let h=L.map(([u,sp])=>`<div class="rk${u===me.u?' me':''}"><span style="color:var(--gold);min-width:46px">${'★'.repeat(Math.max(1,Math.min(3,+sp)))}</span><b>@${esc(u)}</b><span style="color:var(--gold);font-size:12.5px">${esc((TIERS[+sp]||{}).n||'Apoiador')}</span></div>`).join('')
+      ||'<div style="text-align:center;padding:14px 0">O mural ainda está vazio. Seja o primeiro nome aqui!</div>';
+    h+=`<div style="margin-top:8px;color:var(--mute);font-size:13px">${fmt(+r.total||0)} apoiador${(+r.total)===1?'':'es'} na nave · ${fmt(L.length)} no mural</div>`;
+    if(r.sup>0&&!r.adm)h+=`<label style="display:flex;gap:10px;align-items:center;margin-top:12px;cursor:pointer;text-align:left"><input type="checkbox" id="supshow" ${r.show?'checked':''} style="width:22px;height:22px;flex:none"> <span>Mostrar meu @ no mural de apoiadores</span></label>`;
+    else if(!r.adm)h+='<button class="y" id="supgo" type="button" style="width:100%;margin-top:12px">⭐ Apoiar a nave</button>';
+    $('rkl').innerHTML=h;
+    if($('supshow'))$('supshow').onchange=async e=>{e.target.disabled=true;const x=await rpc('nb_sup_show',{p_user:me.u,p_token:me.tok,p_show:e.target.checked});if(x&&x.ok)gRank('sup');else{e.target.disabled=false;toast('Não deu agora','Tente de novo em instantes.',2500)}};
+    if($('supgo'))$('supgo').onclick=()=>{closeMG();gApoio()};
+    return}
   const r=await rpc('nb_rank',{p_user:me.u,p_token:me.tok,p_kind:tab});if(!$('rkl'))return;
   if(!r||!r.ok){$('rkl').textContent='Ranking indisponível agora. Tente de novo.';return}
   const val=v=>tab==='coins'?`<i class="coin"></i>${fmt(+v)}`:`${fmt(+v)} XP`,pos=i=>i<3?['🥇','🥈','🥉'][i]:(i+1)+'º';
