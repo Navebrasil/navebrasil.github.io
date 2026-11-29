@@ -39,6 +39,24 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 #mg .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-top:12px}
 #mg button{min-height:46px;border:0;border-radius:12px;padding:0 16px;font:700 15px Rubik,sans-serif;background:#2c2540;color:var(--ink)}
 #mg button.y{background:var(--gold);color:#1d1400}
+#mg .box.chatbox{display:flex;flex-direction:column;height:min(680px,90vh);overflow:hidden}
+.chh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.chh button{min-height:38px!important;font-size:13px!important}
+.chon{font-size:13px;color:#7dffa6;margin-top:2px}
+.chl{flex:1;min-height:120px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:10px 2px;margin:8px 0 6px;border-top:1px solid #ffffff14;border-bottom:1px solid #ffffff14;overscroll-behavior:contain}
+.cm{align-self:flex-start;max-width:86%;background:#2a2238;border-radius:14px 14px 14px 4px;padding:6px 11px 7px;font-size:15px;line-height:1.38;overflow-wrap:anywhere;cursor:pointer}
+.cm.me{align-self:flex-end;background:#3d2b66;border-radius:14px 14px 4px 14px}
+.cm.adm{background:#2e2305;border:1px solid var(--gold)}
+.cm b{display:block;font:600 13px Rubik,sans-serif;color:#c9b6ff}
+.cm .st{color:var(--gold)}.cm .bd{background:var(--gold);color:#1d1400;border-radius:6px;padding:0 5px;font-size:10.5px;margin-left:6px;letter-spacing:.04em}
+.cm time{font-weight:400;font-size:11px;color:var(--mute);margin-left:6px}
+.cma{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}.cma button{min-height:36px!important;padding:0 11px!important;font-size:13px!important}
+.chsys{align-self:center;font-size:13.5px;color:var(--mute);text-align:center;padding:2px 6px}
+#chst:empty{display:none}#chst{color:#ffd23f;margin-bottom:6px}
+.chf{display:flex;flex-direction:row;gap:8px;align-items:stretch}.chf button{flex:none;width:auto}.chf input{flex:1;min-width:0;background:#120d1c;border:1px solid #ffffff2a;border-radius:12px;padding:10px 12px;color:var(--ink);font:16px Rubik,sans-serif}
+.chf input:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.chr{font-size:12.5px!important;margin:8px 0 0!important}
+.btns button.unr{border-color:var(--gold);color:var(--gold)}
 .pads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .pads button{min-height:96px!important;border-radius:16px!important;opacity:.55;transition:opacity .1s,transform .1s}
 .pads button.lit{opacity:1;transform:scale(1.04)}
@@ -98,7 +116,7 @@ input{flex:1;background:none;border:0;color:var(--ink);font:500 17px Rubik,sans-
   <div class="zoom"><button id="zin" aria-label="Aproximar">+</button><button id="zout" aria-label="Afastar">−</button></div>
   <button id="act"></button>
   <div id="mg" role="dialog" aria-modal="true"><div class="box" id="mgb"></div></div>
-  <div class="btns"><button id="games">Minijogos</button><button id="card">Meu cartão</button><button id="shop"><i class="coin"></i><span id="coins">0</span> · Loja</button><button id="snd" aria-pressed="true">Som: ligado</button><button id="home">Meu assento</button><button id="out">Sair</button></div>
+  <div class="btns"><button id="chat">Chat da nave</button><button id="games">Minijogos</button><button id="card">Meu cartão</button><button id="shop"><i class="coin"></i><span id="coins">0</span> · Loja</button><button id="snd" aria-pressed="true">Som: ligado</button><button id="home">Meu assento</button><button id="out">Sair</button></div>
   <div id="scare"></div>
 </section>
 
@@ -335,6 +353,7 @@ function draw(t){
   dx.fillStyle=blackout>0?`rgba(40,0,6,${dark})`:`rgba(4,2,10,${dark})`;dx.fillRect(0,0,W,H);
   dx.globalCompositeOperation='destination-out';const rr=s*(blackout>0?2.2:4.5),g=dx.createRadialGradient(W/2,H/2,s*.5,W/2,H/2,rr);g.addColorStop(0,'#000');g.addColorStop(1,'#0000');dx.fillStyle=g;dx.fillRect(0,0,W,H);
   cx.setTransform(1,0,0,1,0,0);cx.drawImage(dk,0,0);cx.setTransform(DPR,0,0,DPR,0,0);
+  drawBubbles(s);
   if(joy){cx.strokeStyle='#ffffff55';cx.lineWidth=2;cx.beginPath();cx.arc(joy.ox,joy.oy,46,0,7);cx.stroke();const dx_=joy.x-joy.ox,dy_=joy.y-joy.oy,m=Math.hypot(dx_,dy_),k=Math.min(1,46/(m||1));cx.fillStyle='#ffffff66';cx.beginPath();cx.arc(joy.ox+dx_*k,joy.oy+dy_*k,20,0,7);cx.fill()}
 }
 
@@ -760,6 +779,81 @@ function loop(ts){
   requestAnimationFrame(loop);
 }
 
+/* ---------- crew chat ---------- */
+const CH={last:0,open:false,list:[],seen:new Set(),unread:0,timer:null,adm:false,isOpen:true,on:0,first:true,busy:false,sel:null,stick:false,sending:false},HC={},BUB={};
+async function seatOf(u){if(!(u in HC)){const v=DATA.d[await hash(u)];HC[u]=v?Math.max(0,(parseInt(v.a,10)||1)-1):-1}return HC[u]}
+function bubble(k,t){delete BUB[k];BUB[k]={t:t.length>30?t.slice(0,29)+'…':t,until:performance.now()+7000}}
+function drawBubbles(s){const now=performance.now(),placed=[];
+  for(const k in BUB){const b=BUB[k];if(now>b.until){delete BUB[k];continue}
+    let p,q;if(k==='me'){p=W/2;q=H/2-s*.95}else{const [x,y]=seatPos(+k);p=(x-P.x)*s+W/2;q=(y-P.y)*s+H/2-s*.46}
+    if(p<-220||p>W+220||q<-90||q>H+90)continue;
+    const fs=Math.max(12,Math.min(16,Math.round(s*.21)));cx.font=`600 ${fs}px Rubik,sans-serif`;cx.textAlign='center';cx.textBaseline='middle';
+    const w=cx.measureText(b.t).width+20,h=fs+14;let top=q-h-7;
+    for(let n=0;n<6;n++){const hit=placed.find(r=>p-w/2<r.x+r.w+4&&p+w/2>r.x-4&&top<r.y+r.h+4&&top+h>r.y-4);if(!hit)break;top=hit.y-h-6}
+    placed.push({x:p-w/2,y:top,w,h});cx.save();cx.globalAlpha=Math.min(1,(b.until-now)/500);
+    cx.fillStyle='#fff';cx.beginPath();cx.roundRect(p-w/2,top,w,h,10);cx.fill();
+    if(top>q-h-8){cx.beginPath();cx.moveTo(p-7,q-8);cx.lineTo(p+7,q-8);cx.lineTo(p,q);cx.fill()}else{cx.strokeStyle='#ffffffaa';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(p,top+h);cx.lineTo(p,q-2);cx.stroke()}
+    cx.fillStyle='#120d1c';cx.fillText(b.t,p,top+h/2);cx.restore()}}
+const fmtT=(iso,full)=>{try{return new Date(iso).toLocaleString('pt-BR',full?{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}:{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
+function chatBadge(){const b=$('chat');if(!b)return;b.textContent=CH.unread?`Chat da nave (${Math.min(99,CH.unread)})`:'Chat da nave';b.classList.toggle('unr',CH.unread>0)}
+function chatSched(ms){clearTimeout(CH.timer);CH.timer=setTimeout(chatPoll,ms)}
+function chatReset(){clearTimeout(CH.timer);Object.assign(CH,{last:0,open:false,list:[],seen:new Set(),unread:0,first:true,busy:false,sel:null});chatBadge()}
+async function chatPoll(){
+  if(!running||!me||!me.tok)return;
+  if(document.hidden){chatSched(6000);return}
+  if(CH.busy){chatSched(1000);return}
+  CH.busy=true;const u=me.u,r=await rpc('nb_chat_list',{p_user:me.u,p_token:me.tok,p_after:CH.last});CH.busy=false;
+  if(!running||!me||me.u!==u)return;
+  if(r&&r.ok){CH.adm=!!r.adm;CH.isOpen=r.open!==false;CH.on=+r.on||0;
+    const fresh=(r.msgs||[]).filter(m=>!CH.seen.has(m.id));
+    fresh.forEach(m=>{CH.seen.add(m.id);CH.list.push(m);if(m.id>CH.last)CH.last=m.id});
+    let rm=false;(r.hid||[]).forEach(id=>{const i=CH.list.findIndex(m=>m.id===id);if(i>=0){CH.list.splice(i,1);rm=true}});
+    CH.list.sort((a,b)=>a.id-b.id);if(CH.list.length>120)CH.list.splice(0,CH.list.length-120);
+    if(!CH.first)for(const m of fresh){if(m.me)continue;const si=await seatOf(m.u);if(si>=0)bubble(si,m.msg);if(!CH.open)CH.unread++}
+    CH.first=false;if(CH.open){if(fresh.length||rm)chatRender();else chatHead()}chatBadge();
+  }else if(r&&r.err==='auth')return;
+  chatSched(CH.open?3000:9000);
+}
+function chatHead(){const o=$('chon');if(o)o.textContent=CH.isOpen?`${CH.on} tripulante${CH.on===1?'':'s'} online agora`:'Chat fechado pelo comando da nave';
+  const t=$('chtg');if(t){t.style.display=CH.adm?'':'none';t.textContent=CH.isOpen?'Fechar chat':'Abrir chat'}}
+function chatActs(m){let h='';if(!m.me&&!m.adm)h+='<button type="button" data-a="rep">Denunciar</button>';
+  if(CH.adm&&!m.adm)h+='<button type="button" data-a="hide">Apagar</button><button type="button" data-a="m60">Silenciar 1h</button><button type="button" data-a="m1440">Silenciar 1 dia</button>';
+  return h?`<div class="cma">${h}</div>`:''}
+function chatRender(){const l=$('chl');if(!l)return;const bottom=l.scrollHeight-l.scrollTop-l.clientHeight<70;
+  l.innerHTML=CH.list.length?CH.list.map(m=>`<div class="cm${m.me?' me':''}${m.adm?' adm':''}" data-id="${+m.id}"><b>${m.sup?'<span class="st">★</span> ':''}@${esc(m.u)}${m.adm?'<span class="bd">COMANDO</span>':''}<time>${esc(fmtT(m.at))}</time></b>${esc(m.msg)}${CH.sel===m.id?chatActs(m):''}</div>`).join('')
+    :'<div class="chsys">Ninguém falou ainda. Manda um oi pra tripulação.</div>';
+  chatHead();if(bottom||CH.stick){l.scrollTop=l.scrollHeight;CH.stick=false}}
+function chatMsg(t){const e=$('chst');if(e)e.textContent=t||''}
+const CHWHY={link:'Links não são permitidos no chat.',phone:'Não compartilhe número de telefone aqui.',contact:'Pra segurança de todos, nada de pedir contato, foto, idade ou endereço.',word:'Mensagem bloqueada: palavrão ou ofensa. Respeito a bordo.'};
+async function chatSend(){const i=$('chi');if(!i)return;const t=i.value.trim();if(!t||CH.sending)return;
+  CH.sending=true;$('chs').disabled=true;const r=await rpc('nb_chat_send',{p_user:me.u,p_token:me.tok,p_msg:t});CH.sending=false;if($('chs'))$('chs').disabled=false;
+  if(r&&r.ok){i.value='';CH.seen.add(r.id);CH.list.push({id:r.id,u:me.u,sup:r.sup,adm:r.adm,msg:r.msg,at:r.at,me:true});CH.list.sort((a,b)=>a.id-b.id);CH.stick=true;chatRender();bubble('me',r.msg);sfx('ok');
+    chatMsg(r.help?'Se você está passando por um momento difícil, você não está sozinho. Fale com alguém de confiança ou ligue 188 (CVV), de graça, 24h por dia.':'');return}
+  sfx('bad');chatMsg(!r?'Sem conexão. Tente de novo.':r.err==='blocked'?(CHWHY[r.why]||'Mensagem bloqueada.'):r.err==='muted'?`O comando te silenciou até ${fmtT(r.until,1)}.`:r.err==='slow'?'Calma, tripulante: espere uns segundos.':r.err==='repeat'?'Você já mandou essa mensagem.':r.err==='closed'?'O chat está fechado pelo comando agora.':r.err==='auth'?'Sessão expirada: saia e entre de novo.':r.err==='len'?'Mensagem muito longa (máximo 200 letras).':'Sem conexão. Tente de novo.')}
+async function chatAct(a,id){
+  if(a==='rep'){const r=await rpc('nb_chat_report',{p_user:me.u,p_token:me.tok,p_id:id});
+    if(r&&r.ok){const i=CH.list.findIndex(m=>m.id===id);if(i>=0)CH.list.splice(i,1);chatMsg('Denúncia enviada. Obrigado por proteger a nave.')}else chatMsg('Não deu pra denunciar agora. Tente de novo.')}
+  else{const act=a==='hide'?'hide':'mute',min=a==='m60'?60:a==='m1440'?1440:null;const r=await rpc('nb_chat_mod',{p_user:me.u,p_token:me.tok,p_act:act,p_id:id,p_min:min});
+    if(r&&r.ok){const i=CH.list.findIndex(m=>m.id===id);if(i>=0)CH.list.splice(i,1);chatMsg(act==='hide'?'Mensagem apagada.':'Tripulante silenciado por '+(min===60?'1 hora.':'1 dia.'))}else chatMsg('Não deu pra fazer isso agora.')}
+  CH.sel=null;chatRender()}
+function gChat(){
+  if(!me.tok){openMG('<h2>Chat da nave</h2><p>O chat precisa de internet e do login com teu @ e senha. Saia e entre de novo quando a conexão voltar.</p><div class="row"><span></span><button data-close>Fechar</button></div>');return}
+  CH.open=true;CH.unread=0;CH.sel=null;CH.stick=true;chatBadge();
+  openMG(`<div class="chh"><h2>Chat da nave</h2><button type="button" id="chtg" style="display:none">Fechar chat</button></div><div class="chon" id="chon">Conectando…</div>
+   <div class="chl" id="chl" role="log" aria-live="polite" aria-label="Mensagens da tripulação"></div><div class="chsys" id="chst" aria-live="polite"></div>
+   <form class="chf" id="chf"><input id="chi" maxlength="200" placeholder="Fala com a tripulação…" autocomplete="off" enterkeyhint="send" aria-label="Tua mensagem"><button class="y" id="chs">Enviar</button></form>
+   <p class="chr">Respeito a bordo: sem palavrão, links, telefone ou pedir contato. Toque numa mensagem pra denunciar.</p>
+   <div class="row" style="margin-top:6px"><span></span><button data-close>Fechar</button></div>`,()=>{CH.open=false;CH.sel=null;$('mgb').classList.remove('chatbox');chatSched(9000)});
+  $('mgb').classList.add('chatbox');chatRender();
+  $('chf').onsubmit=e=>{e.preventDefault();chatSend()};
+  ['keydown','keyup'].forEach(ev=>$('chi').addEventListener(ev,e=>e.stopPropagation()));
+  $('chl').onclick=e=>{const c=e.target.closest('.cm');if(!c)return;const id=+c.dataset.id,b=e.target.closest('button[data-a]');if(b){chatAct(b.dataset.a,id);return}CH.sel=CH.sel===id?null:id;chatRender()};
+  $('chtg').onclick=async()=>{const r=await rpc('nb_chat_mod',{p_user:me.u,p_token:me.tok,p_act:CH.isOpen?'close':'open',p_id:null,p_min:null});
+    if(r&&r.ok){CH.isOpen=!CH.isOpen;chatHead();chatMsg(CH.isOpen?'Chat aberto pra tripulação.':'Chat fechado: só o comando pode falar.')}};
+  chatPoll();
+}
+$('chat').onclick=()=>{audioInit();gChat()};
+
 /* ---------- start ---------- */
 const later2=(f,ms)=>setTimeout(f,ms);
 function start(u,v,h,cloud){
@@ -771,6 +865,7 @@ function start(u,v,h,cloud){
   const bonus=wload(u,cloud);buildOV();PET.x=P.x;PET.y=P.y;
   $('cnt').textContent=fmt(DATA.m.f)+' / 10.000';$('cb').style.width=Math.min(100,DATA.m.f/100)+'%';
   nextScare=performance.now()/1000+25;running=true;last=0;requestAnimationFrame(loop);
+  chatReset();if(me.tok)chatSched(1500);
   toast('Bem-vindo a bordo, @'+u,v.r+' · '+v.s+'. Você está no Salão da Tripulação. Arraste o dedo pra andar.',4500);sfx('chime');
   if(bonus)later2(()=>toast('Bônus diário','+'+bonus+' moedas por voltar hoje.',3000),4800);
   try{localStorage.setItem('nb_game',u)}catch(e){}
@@ -797,7 +892,7 @@ $('snd').onclick=()=>{audioInit();AU.on=!AU.on;$('snd').textContent='Som: '+(AU.
 const zoom=f=>{ZF=Math.max(ZMIN,Math.min(2.2,ZF*f));resize()};$('zin').onclick=()=>zoom(1.3);$('zout').onclick=()=>zoom(.7);
 addEventListener('wheel',e=>{if(running){e.preventDefault();zoom(e.deltaY<0?1.1:.9)}},{passive:false});
 $('home').onclick=()=>{P.x=home.x;P.y=home.y;toast('Teu assento','De volta ao assento '+me.v.a+'.')};
-$('out').onclick=()=>{if(me&&me.tok){const u=me.u,t=me.tok,d=Object.assign({},WAL);clearTimeout(SAVE_T);queued(()=>rpc('nb_save',{p_user:u,p_token:t,p_data:d}))}running=false;$('pin').value='';if(AU.ctx)AU.m.gain.setTargetAtTime(0,AU.ctx.currentTime,.05);$('game').style.display='none';$('login').style.display='flex';try{localStorage.removeItem('nb_game')}catch(e){}};
+$('out').onclick=()=>{chatReset();if(me&&me.tok){const u=me.u,t=me.tok,d=Object.assign({},WAL);clearTimeout(SAVE_T);queued(()=>rpc('nb_save',{p_user:u,p_token:t,p_data:d}))}running=false;$('pin').value='';if(AU.ctx)AU.m.gain.setTargetAtTime(0,AU.ctx.currentTime,.05);$('game').style.display='none';$('login').style.display='flex';try{localStorage.removeItem('nb_game')}catch(e){}};
 $('msg').textContent=fmt(DATA.m.crew)+' tripulantes com quarto · '+fmt(DATA.m.f)+' a bordo';
 try{const l=localStorage.getItem('nb_game');if(l){$('u').value=l}}catch(e){}
 }
