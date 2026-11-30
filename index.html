@@ -6,6 +6,11 @@
 <title>Nave Brasil: a bordo</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src https://vheuwplxtxcyhhceedma.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b0814">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nave Brasil">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -122,13 +127,14 @@ input{flex:1;background:none;border:0;color:var(--ink);font:500 17px Rubik,sans-
 #msg{color:var(--mute);font-size:15px;margin-top:12px;min-height:3em}
 #msg b{color:var(--ink)}
 .help{color:var(--mute);font-size:13px;margin-top:10px}
-.paybtn{display:block;margin-top:10px;text-align:center;background:var(--gold);color:#1a1200;font-weight:800;border-radius:12px;padding:12px;text-decoration:none;font-size:16px}.paybtn.off{background:#2a2338;color:var(--mute);width:100%;border:0}.hubg .hwide{grid-column:1/-1;text-align:center;background:#2a1d48;border-color:#a45bff88}.nbdg{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:9px;background:var(--gold);color:#1a1200;font:800 10.5px Rubik,sans-serif;vertical-align:2px}</style>
+.paybtn{display:block;margin-top:10px;text-align:center;background:var(--gold);color:#1a1200;font-weight:800;border-radius:12px;padding:12px;text-decoration:none;font-size:16px}.paybtn.off{background:#2a2338;color:var(--mute);width:100%;border:0}.hubg .hwide{grid-column:1/-1;text-align:center;background:#2a1d48;border-color:#a45bff88}.nbdg{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:9px;background:var(--gold);color:#1a1200;font:800 10.5px Rubik,sans-serif;vertical-align:2px}#hub{max-height:calc(100vh - 130px);overflow:auto}.hgoal{display:block;width:100%;margin:0 0 8px;text-align:left;background:linear-gradient(90deg,#3a1420,#2a1d48);border:1px solid #ff4a5a77;border-radius:12px;padding:9px 11px;font-size:13.5px;color:#fff}.mgold{left:-7px;right:auto;background:var(--gold);color:#1a1200}.refban{background:#2a1d48;border:1px solid #a45bff88;border-radius:12px;padding:10px 12px;color:#fff;font-size:14.5px;margin:0 0 10px}.tsm{grid-template-columns:repeat(3,1fr)!important}.tsm2{display:grid;grid-template-columns:1fr 1fr;overflow:visible}.rkv{cursor:pointer;background:#ffffff0a;margin-bottom:4px;padding:8px}.rkv:active{background:#ffffff1c}.msh{margin:12px 0 6px;font:700 15px "Chakra Petch",sans-serif;color:var(--gold);text-align:left}.msh small{color:var(--mute);font:500 12px Rubik,sans-serif;margin-left:6px}.msr{display:flex;align-items:center;gap:10px;background:#ffffff0c;border:1px solid #ffffff14;border-radius:12px;padding:9px 10px;margin-bottom:6px;text-align:left}.msr.ok{opacity:.55}.msx{flex:1;min-width:0}.msx b{display:block;font-size:14px}.msx small{color:var(--mute);font-size:12px}.msb{display:block;height:6px;border-radius:3px;background:#ffffff1a;margin-top:5px;overflow:hidden}.msb u{display:block;height:100%;background:#46e07a;text-decoration:none}.msr button{width:auto;margin:0;padding:8px 12px;flex:none}.mso{color:#46e07a;font-size:20px;font-weight:700;flex:none}.msp{color:var(--mute);font-size:13px;flex:none;opacity:.8}.gbar{display:block;height:12px;border-radius:6px;background:#ffffff1a;margin:10px 0 6px;overflow:hidden}.gbar u{display:block;height:100%;background:linear-gradient(90deg,#a45bff,#ffcd3c);text-decoration:none}.ctr{pointer-events:auto;cursor:pointer}</style>
 </head>
 <body>
 <section id="login">
   <div class="card">
     <h1>Entre na Nave Brasil</h1>
     <p class="lead">Digite teu @. Se você é tripulante, você acorda no teu assento, no meio de toda a tripulação, e pode andar pela nave inteira.</p>
+    <p id="refban" class="refban" hidden></p>
     <form id="f" autocomplete="off">
       <label class="at" for="u"><span>@</span><input id="u" placeholder="teu.usuario" autocapitalize="none" spellcheck="false" aria-label="Teu usuário do Instagram"></label>
       <label class="at" for="pin"><span>Senha</span><input id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="4 números" autocomplete="off" aria-label="Senha de 4 números"></label>
@@ -152,12 +158,15 @@ input{flex:1;background:none;border:0;color:var(--ink);font:500 17px Rubik,sans-
   <div id="lvup" aria-live="assertive"><small>SUBIU DE NÍVEL</small><b id="lvupn">Nv 2</b><span id="lvupt">Cadete</span></div>
   <div id="mg" role="dialog" aria-modal="true"><div class="box" id="mgb"></div></div>
   <div id="chatp" aria-label="Chat da nave"><div class="chh"><b>Chat da nave</b><span class="chon" id="chon"></span><button type="button" id="chmod" style="display:none">Moderação</button><button type="button" id="chtg" style="display:none">Fechar chat</button><button type="button" id="chx" aria-label="Fechar o chat">✕</button></div><div class="chl" id="chl" role="log" aria-live="polite" aria-label="Mensagens da tripulação"></div><div class="chsys" id="chst" aria-live="polite"></div><form class="chf" id="chf"><input id="chi" maxlength="200" placeholder="Fala com a tripulação…" autocomplete="off" enterkeyhint="send" aria-label="Tua mensagem"><button class="y" id="chs">Enviar</button></form></div>
-  <div id="hub" role="menu" aria-label="Central da nave" hidden><div class="hubt">Central da nave</div><div class="hubg">
-    <button id="roomb" role="menuitem" class="hwide">🛏️ Meu quarto <span class="nbdg">NOVO</span></button><button id="chat" role="menuitem">💬 Chat da nave</button><button id="games" role="menuitem">🎮 Minijogos</button>
-    <button id="rankb" role="menuitem">🏆 Ranking</button><button id="shop" role="menuitem">🛒 Loja</button>
-    <button id="card" role="menuitem">🪪 Meu cartão</button><button id="home" role="menuitem">📍 Meu assento</button>
+  <div id="hub" role="menu" aria-label="Central da nave" hidden><div class="hubt">Central da nave</div><button id="goalb" class="hgoal" role="menuitem">🎯 Meta 5.000</button><div class="hubg">
+    <button id="roomb" role="menuitem" class="hwide">🛏️ Meu quarto</button>
+    <button id="misb" role="menuitem">📋 Missões</button><button id="invb" role="menuitem">🤝 Convidar <span class="nbdg">+100</span></button>
+    <button id="chat" role="menuitem">💬 Chat da nave</button><button id="games" role="menuitem">🎮 Minijogos</button>
+    <button id="rankb" role="menuitem">🏆 Ranking</button><button id="weekb" role="menuitem">🏠 Quarto da Semana</button>
+    <button id="shop" role="menuitem">🛒 Loja</button><button id="card" role="menuitem">🪪 Meu cartão</button>
+    <button id="home" role="menuitem">📍 Meu assento</button><button id="instb" role="menuitem">📲 Instalar a Nave</button>
     <button id="snd" role="menuitemcheckbox" aria-pressed="true">🔊 Som: ligado</button><button id="out" role="menuitem">🚪 Sair</button></div></div>
-  <div class="btns"><button id="apb" class="apb">⭐ Apoiar a nave</button><button id="menub" aria-expanded="false" aria-controls="hub">☰ Central<span id="menun" class="mbadge" hidden></span></button></div>
+  <div class="btns"><button id="apb" class="apb">⭐ Apoiar a nave</button><button id="menub" aria-expanded="false" aria-controls="hub">☰ Central<span id="menun" class="mbadge" hidden></span><span id="menum" class="mbadge mgold" hidden></span></button></div>
   <div id="scare"></div>
 </section>
 
@@ -248,6 +257,7 @@ function step(dt){
   const sp=4.2*(scareLock>0?0:1);
   const nx=P.x+ix*sp*dt,ny=P.y+iy*sp*dt;
   if(!hit(nx,P.y))P.x=nx;if(!hit(P.x,ny))P.y=ny;
+  if(m>.1){MISW+=dt;if(MISW>=1){MISW-=1;misHit('walk')}}
   if(Math.abs(ix)>.05)P.face=ix>0?1:-1;
   P.walk=m>.05?P.walk+dt*10:0;if(m>.05)LIVE.input=performance.now();
   if(m>.05){AU.stepT-=dt;if(AU.stepT<=0){sfx('step');AU.stepT=.34}}
@@ -729,7 +739,8 @@ SHOP.push(
 const RBOX={cama:[4,196,160,140],arm:[284,124,76,212],mesa:[194,206,100,130],jan:[114,36,132,132],post:[22,50,88,112],deco:[146,226,72,110],tap:[96,360,168,56],par:[0,0,360,332],chao:[0,332,360,108]};
 const RLOGS=['REGISTRO 0447: alguém sentou no assento 666.','REGISTRO 0612: a porta do Setor 666 abriu sozinha às 3:13.','REGISTRO 0730: o Projeto 1001 continua. Ninguém sabe onde.','REGISTRO 0821: barulho no duto de ventilação deste quarto.','REGISTRO 0909: tripulante sumiu no corredor B.','REGISTRO 1001: NÃO OLHE PELA JANELA DEPOIS DAS 3h.','REGISTRO 1113: a câmera 07 gravou alguém andando no teto.','REGISTRO 1200: o comando pede que todos tranquem a porta.'];
 function rOwn(sl,id){const it=SHOP.find(i=>i.s===sl&&i.id===id);if(!it)return false;if(it.ex)return (WAL.sup||0)>=it.ex;if(!it.p)return true;return WAL.own.includes(sl+':'+id)}
-function rEq(sl){const id=(WAL.room||{})[sl];return id&&rOwn(sl,id)?id:RDEF[sl]}
+let RVIS=null;
+function rEq(sl){if(RVIS)return RVIS.room[sl]||RDEF[sl];const id=(WAL.room||{})[sl];return id&&rOwn(sl,id)?id:RDEF[sl]}
 const rr=(g,x,y,w,h,r,c)=>{g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()};
 const hue=(T,o=0,l=58)=>`hsl(${(T*90+o)%360},95%,${l}%)`;
 const RWALL={cinza:['#252a37','#2f3544'],azul:['#17284c','#203763'],roxo:['#25143e','#321c56'],vermelho:['#360c12','#4a141c'],ferrugem:['#33221a','#463021'],neon:['#090b16','#0e1226']};
@@ -848,13 +859,17 @@ function rPreview(c,sl,id){const g=c.getContext('2d'),W=c.width;g.clearRect(0,0,
   const b=id==='trono'?[140,200,84,140]:id==='beliche'?[4,196,160,140]:RBOX[sl],s=Math.min((W*.88)/b[2],(W*.88)/b[3]);g.save();g.translate(W/2-(b[0]+b[2]/2)*s,W/2-(b[1]+b[3]/2)*s);g.scale(s,s);
   if(sl==='deco'||sl==='mesa'||sl==='cama'||sl==='arm'){g.fillStyle='#1c1830';g.fillRect(b[0]-20,b[1]-20,b[2]+40,336-b[1]+20);g.fillStyle='#2a2440';g.fillRect(b[0]-20,332,b[2]+40,60)}
   rDraw(g,sl,id,1.2,180,0);g.restore()}
-function gRoom(sel){
-  if(!WAL.room)WAL.room={};let alive=true,tab=sel||'cama',T0=performance.now(),ax=110,tx=110,face=1,walk=0,light=1,emer=0,scare=0,log=null,logT=0,knock=0,nextEv=performance.now()/1000+9+Math.random()*10;
-  openMG(`<h2>Meu quarto</h2><p><i class="coin"></i><b id="sc">${WAL.c}</b> moedas · toque num móvel pra trocar. Móveis contam XP.</p>
+function gRoom(sel,vis){
+  RVIS=vis||null;if(!vis)misHit('room');if(!WAL.room)WAL.room={};let alive=true,tab=sel||'cama',T0=performance.now(),ax=110,tx=110,face=1,walk=0,light=1,emer=0,scare=0,log=null,logT=0,knock=0,nextEv=performance.now()/1000+9+Math.random()*10;
+  if(vis)openMG(`<h2>Quarto de @${esc(vis.u)}</h2><p>${vis.me?'Assim os outros veem teu quarto. ':''}<b id="rvv" style="color:#ff6b81">❤ ${fmt(vis.votes)}</b> voto${vis.votes===1?'':'s'} nesta semana · toque nos móveis</p>
+   <canvas id="rmc" width="720" height="880" class="gcv" style="width:min(100%,calc(54vh*.818))"></canvas>
+   <div class="row">${vis.me?'':`<button type="button" id="rvote" class="${vis.voted?'':'y'}" style="width:auto" ${vis.voted?'disabled':''}>${vis.voted?'Votado ✓':'❤ Votar neste quarto'}</button>`}<button type="button" id="rweek" style="width:auto">🏠 Quarto da Semana</button></div>
+   <div class="row"><span></span><button data-close>Fechar</button></div>`);
+  else openMG(`<h2>Meu quarto</h2><p><i class="coin"></i><b id="sc">${WAL.c}</b> moedas · toque num móvel pra trocar. Móveis contam XP.</p>
    <canvas id="rmc" width="720" height="880" class="gcv" style="width:min(100%,calc(54vh*.818))"></canvas>
    <div class="tabs" id="rtabs" style="margin-top:10px">${RSL.map(([k,n])=>`<button data-rt="${k}" class="${k===tab?'on':''}">${n}</button>`).join('')}</div>
    <div class="items" id="ritems"></div>
-   <div class="row"><button type="button" id="rtrajes" style="width:auto">🛒 Trajes</button><button data-close>Fechar</button></div>`);
+   <div class="row"><button type="button" id="rtrajes" style="width:auto">🛒 Trajes</button><button type="button" id="rweek" style="width:auto">🏠 Semana</button><button data-close>Fechar</button></div>`);
   const cv=$('rmc'),g=cv.getContext('2d');
   function items(){const box=$('ritems');if(!box)return;
     box.innerHTML=SHOP.filter(i=>i.s===tab).map(i=>{const own=rOwn(i.s,i.id),eq=rEq(i.s)===i.id;
@@ -864,18 +879,22 @@ function gRoom(sel){
   items();
   const hit=(x,y)=>{for(const k of ['deco','mesa','arm','cama','post','jan','tap','chao','par']){const b=k==='deco'&&rEq('deco')==='trono'?[140,200,84,140]:RBOX[k];if(x>=b[0]&&x<=b[0]+b[2]&&y>=b[1]&&y<=b[1]+b[3])return k}return 'par'};
   cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*360,y=(e.clientY-r.top)/r.height*440;audioInit();
-    const k=hit(x,y);tx=Math.max(56,Math.min(304,x));setTab(k);sfx('ok');
+    const k=hit(x,y);tx=Math.max(56,Math.min(304,x));if(!RVIS)setTab(k);sfx('ok');
     const m=rEq('mesa');if(k==='mesa'&&(m==='notebook'||m==='terminal'||m==='gamer')){log=RLOGS[Math.floor(Math.random()*RLOGS.length)];logT=performance.now()/1000+4.5}
     if(k==='arm'&&rEq('arm')==='crio'){scare=1.4;sfx('breath')}
     if(k==='jan'&&rEq('jan')==='olho'){emer=1.2;sfx('scratch')}});
-  $('rtabs').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.rt){sfx('ok');setTab(b.dataset.rt)}};
-  $('mgb').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if($('rtabs'))$('rtabs').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.rt){sfx('ok');setTab(b.dataset.rt)}};
+  $('mgb').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.id==='rweek'){alive=false;return gWeek()}
+    if(b.id==='rvote'&&vis&&!vis.me){b.disabled=true;const r=await rpc('nb_room_vote',{p_user:me.u,p_token:me.tok,p_target:vis.u});
+      if(r&&r.ok){vis.votes=+r.votes||vis.votes;vis.voted=true;if($('rvv'))$('rvv').textContent='❤ '+fmt(vis.votes);b.textContent='Votado ✓';b.classList.remove('y');sfx('coin');if(!r.already){misHit('vote');toast('Voto registrado',r.left!=null?'Você ainda tem '+r.left+' voto'+(r.left===1?'':'s')+' nesta semana.':'',2600)}}
+      else{b.disabled=false;sfx('bad');toast('Não deu pra votar',r&&r.err==='limit'?'Você já usou teus 5 votos desta semana.':r&&r.err==='new'?'Contas novas votam depois de 10 minutos a bordo.':r&&r.err==='slow'?'Calma: espere um pouco.':'Tente de novo.',3000)}return}
     if(b.id==='rtrajes'){alive=false;closeMG();return gShop()}
     if(b.dataset.apoio){alive=false;closeMG();return gApoio()}
-    if(b.dataset.req){const [s2,id]=b.dataset.req.split(':');WAL.room[s2]=id;wsave();sfx('ok');items()}
+    if(b.dataset.req){const [s2,id]=b.dataset.req.split(':');WAL.room[s2]=id;wsave();sfx('ok');items();misHit('roomset')}
     if(b.dataset.rbuy){const [s2,id]=b.dataset.rbuy.split(':'),it=ITEM(s2,id);if(WAL.c<it.p){sfx('bad');toast('Moedas insuficientes','Faltam '+(it.p-WAL.c)+' moedas. Jogue os minijogos da nave.',2600);return}
-      WAL.c-=it.p;if(!WAL.own.includes(s2+':'+id))WAL.own.push(s2+':'+id);WAL.room[s2]=id;wsave();sfx('coin');$('sc').textContent=WAL.c;items();toast('Comprado!',it.n+' já está no teu quarto. +'+it.p+' XP',2600)}};
-  MGclose2=()=>{alive=false};
+      WAL.c-=it.p;if(!WAL.own.includes(s2+':'+id))WAL.own.push(s2+':'+id);WAL.room[s2]=id;wsave();sfx('coin');$('sc').textContent=WAL.c;items();misHit('roomset');toast('Comprado!',it.n+' já está no teu quarto. +'+it.p+' XP',2600)}};
+  MGclose2=()=>{alive=false;RVIS=null};
   let last=performance.now();
   function frame(now){if(!alive||!document.body.contains(cv))return;const T=(now-T0)/1000,dt=Math.min(.05,(now-last)/1000);last=now;const ts=now/1000;
     if(Math.abs(tx-ax)>2){const d=Math.sign(tx-ax);ax+=d*Math.min(Math.abs(tx-ax),70*dt);face=d;walk+=dt*9}else if(Math.random()<.004)tx=56+Math.random()*248;
@@ -885,7 +904,7 @@ function gRoom(sel){
     g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,360,440);
     rWall(g,rEq('par'),T);rWindow(g,rEq('jan'),T,ax);rPoster(g,rEq('post'),T,ax);rFloor(g,rEq('chao'),T);rRug(g,rEq('tap'),T);
     rBed(g,rEq('cama'),T);rLocker(g,rEq('arm'),T,scare);rDesk(g,rEq('mesa'),T);rDeco(g,rEq('deco'),T);rLamp(g,!flick);
-    CTX=g;try{if(WAL.eq.pet&&WAL.eq.pet!=='nada')drawPetAt(g,WAL.eq.pet,Math.max(30,Math.min(330,ax-face*58)),404,78,T);astro(ax,390,COL[me.v.k],initial(me.u),walk,face,null,WAL.eq,112)}catch(e){}CTX=null;
+    CTX=g;try{const EQ=vis?vis.eq:WAL.eq;if(EQ.pet&&EQ.pet!=='nada')drawPetAt(g,EQ.pet,Math.max(30,Math.min(330,ax-face*58)),404,78,T);astro(ax,390,vis?vis.col:COL[me.v.k],initial(vis?vis.u:me.u),walk,face,null,EQ,112)}catch(e){}CTX=null;
     if(flick||light<.6){g.fillStyle=`rgba(0,0,6,${.55*(1-light*.6)})`;g.fillRect(0,0,360,440)}
     if(emer>0){g.fillStyle=`rgba(255,0,20,${.22*Math.min(1,emer)*(.6+.4*Math.sin(T*20))})`;g.fillRect(0,0,360,440)}
     if(knock>0){const a=Math.min(1,knock);g.save();g.translate(Math.sin(T*60)*1.5*a,0);g.fillStyle=`rgba(255,255,255,${.85*a})`;g.font='800 18px "Chakra Petch",sans-serif';g.textAlign='right';g.fillText('toc… toc… toc…',350,226);g.font='600 11px Rubik,sans-serif';g.fillStyle=`rgba(200,190,230,${a})`;g.fillText('alguém na porta?',350,244);g.restore()}
@@ -894,6 +913,116 @@ function gRoom(sel){
     requestAnimationFrame(frame)}
   requestAnimationFrame(frame);
 }
+
+/* ---------- convite: guarda quem convidou (link ?c=@) ---------- */
+try{const c=new URLSearchParams(location.search).get('c');if(c&&/^@?[a-z0-9._]{1,30}$/i.test(c)&&!ST.get('nb_ref'))ST.set('nb_ref',c.replace(/^@/,'').toLowerCase())}catch(_){}
+try{const c=ST.get('nb_ref'),b=$('refban');if(c&&b){b.innerHTML=`🤝 Convite de <b>@${esc(c)}</b>: crie tua conta e vocês dois ganham moedas.`;b.hidden=false}}catch(_){}
+async function refApply(){const c=ST.get('nb_ref');if(!c||!me||!me.tok||c===me.u)return;
+  const r=await rpc('nb_ref_set',{p_user:me.u,p_token:me.tok,p_ref:c});ST.set('nb_ref','');
+  if(r&&r.ok&&!r.already)later2(()=>toast('🤝 Convite aceito','Fique 2 minutos na nave e você e @'+c+' ganham moedas!',6000),7000)}
+const REF_URL=u=>'https://navebrasil.github.io/?c='+encodeURIComponent(u);
+async function gInvite(){if(!me||!me.tok){toast('Entre com teu @','O convite precisa do login com internet.',3000);return}
+  const link=REF_URL(me.u),msg=`Embarca comigo na Nave Brasil! 🚀 Acha teu assento, decora teu quarto e joga com a tripulação: ${link}`;
+  openMG(`<h2>🤝 Convide pra nave</h2><p>Manda teu link pros amigos. Quando um amigo <b>cria conta pelo teu link e fica 2 minutos na nave</b>, você ganha <b style="color:var(--gold)">+100 moedas</b> e ele ganha +50.</p>
+   <div class="it" style="text-align:left"><small style="color:var(--mute)">Teu link de convite</small><b id="rlnk" style="word-break:break-all;font-size:15px;user-select:all">${esc(link)}</b>
+   <div style="display:flex;gap:8px;margin-top:10px"><button class="y" id="rcopy" type="button" style="flex:1;margin-top:0">Copiar link</button><button id="rshare" type="button" style="flex:1;margin-top:0">Enviar…</button></div></div>
+   <div id="rinfo" style="margin-top:10px;font-size:14px;color:var(--mute)">Carregando teus convites…</div>
+   <p style="font-size:12px;margin-top:8px">Conta só amigo novo de verdade: quem já tinha conta não vale. Até 20 convites pagos por dia.</p>
+   <div class="row"><button type="button" id="rtop" style="width:auto">🏆 Recrutadores</button><button data-close>Fechar</button></div>`);
+  $('mgb').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.id==='rcopy'){try{await navigator.clipboard.writeText(link);toast('Link copiado','Cola no direct, no grupo ou no status.',2400)}catch(_){toast('Segure no link','Segure em cima do link pra copiar.',2400)}misHit('invite')}
+    if(b.id==='rshare'){if(navigator.share){try{await navigator.share({title:'Nave Brasil',text:msg,url:link});misHit('invite')}catch(_){}}
+      else{try{await navigator.clipboard.writeText(msg);toast('Mensagem copiada','Cola no WhatsApp ou no direct.',2400);misHit('invite')}catch(_){toast('Segure no link','Segure em cima do link pra copiar.',2400)}}}
+    if(b.id==='rtop')gRank('ref')};
+  const r=await rpc('nb_ref_info',{p_user:me.u,p_token:me.tok});if(!$('rinfo'))return;
+  if(!r||!r.ok){$('rinfo').textContent='Não deu pra carregar teus convites agora.';return}
+  const n=(+r.paid||0)+(+r.capped||0);
+  $('rinfo').innerHTML=`<b style="color:#fff">${fmt(n)}</b> amigo${n===1?'':'s'} embarcou pelo teu link · <b style="color:var(--gold)">${fmt((+r.paid||0)*100)}</b> moedas ganhas${+r.pending?` · ${fmt(+r.pending)} jogando agora`:''}${r.rank?` · ${+r.rank}º recrutador`:''}`}
+
+/* ---------- missões ---------- */
+const MIS_FS=[['seat','Ache teu assento na nave',20,1],['card','Abra teu cartão de embarque',10,1],['room','Entre no teu quarto',30,1],['race','Faça uma corrida na Sala de Jogos',40,1],['chat','Mande uma mensagem no chat',20,1],['invite','Copie ou envie teu convite',30,1]];
+const MIS_D=[['race','Faça 2 corridas',30,2],['chat','Mande 3 mensagens no chat',25,3],['roomset','Mude um móvel do teu quarto',25,1],['visit','Visite 2 quartos de outros tripulantes',30,2],['vote','Vote num Quarto da Semana',20,1],['walk','Ande pela nave por 1 minuto',20,60],['coop','Jogue Defesa Dupla',40,1],['invite','Mande teu convite pra um amigo',20,1]];
+let MISW=0;
+const misDay=()=>new Date(Date.now()-3*3600e3).toISOString().slice(0,10);
+function misToday(){const d=misDay();let h=7;for(const c of d)h=(Math.imul(h,31)+c.charCodeAt(0))>>>0;const idx=[...MIS_D.keys()],out=[];
+  while(out.length<3){h=(Math.imul(h,1103515245)+12345)>>>0;out.push(idx.splice((h>>>8)%idx.length,1)[0])}return out.map(i=>MIS_D[i])}
+function misState(){if(!WAL)return null;const m=WAL.mis||(WAL.mis={fs:{},fc:{},day:'',dp:{},dc:{}});['fs','fc','dp','dc'].forEach(k=>{if(!m[k]||typeof m[k]!=='object')m[k]={}});
+  if(m.day!==misDay()){m.day=misDay();m.dp={};m.dc={}}return m}
+function misHit(ev,n=1,quiet){if(!WAL||!me)return;const m=misState();let changed=false,done=0;
+  const f=MIS_FS.find(x=>x[0]===ev);if(f&&!m.fc[ev]&&(m.fs[ev]||0)<f[3]){m.fs[ev]=Math.min(f[3],(m.fs[ev]||0)+n);changed=true;if(m.fs[ev]>=f[3])done+=f[2]}
+  misToday().forEach(([k,,r,g])=>{if(k===ev&&!m.dc[k]&&(m.dp[k]||0)<g){m.dp[k]=Math.min(g,(m.dp[k]||0)+n);changed=true;if(m.dp[k]>=g)done+=r}});
+  if(done&&!quiet)later2(()=>{toast('✅ Missão completa!','Pegue +'+done+' moedas em ☰ Central › 📋 Missões.',3400);sfx('ok')},300);
+  if(changed){wsave();misBadge()}}
+function misReady(){const m=misState();if(!m)return 0;let n=0;MIS_FS.forEach(([k,,,g])=>{if(!m.fc[k]&&(m.fs[k]||0)>=g)n++});misToday().forEach(([k,,,g])=>{if(!m.dc[k]&&(m.dp[k]||0)>=g)n++});return n}
+function misBadge(){const n=misReady(),b=$('misb');if(b)b.innerHTML='📋 Missões'+(n?` <span class="nbdg">${n}</span>`:'');const d=$('menum');if(d){d.hidden=!n;d.textContent=n}}
+function misClaim(kind,k){const m=misState();let r=0;
+  if(kind==='f'){const f=MIS_FS.find(x=>x[0]===k);if(!f||m.fc[k]||(m.fs[k]||0)<f[3])return;m.fc[k]=1;r=f[2]}
+  else{const d=misToday().find(x=>x[0]===k);if(!d||m.dc[k]||(m.dp[k]||0)<d[3])return;m.dc[k]=1;r=d[2]}
+  WAL.c+=r;wsave();sfx('coin');toast('+'+r+' moedas','Recompensa da missão.',2000);misBadge()}
+function gMis(){const m=misState();if(!m)return;
+  const row=(kind,[k,t,r,g],p,c)=>{const ready=!c&&p>=g,prog=k==='walk'?`${Math.min(p,g)}s / ${g}s`:g>1?`${Math.min(p,g)} / ${g}`:'';
+    return `<div class="msr${c?' ok':''}"><div class="msx"><b>${t}</b>${prog?`<small>${prog}</small>`:''}<i class="msb"><u style="width:${Math.min(100,p/g*100)}%"></u></i></div>${c?'<span class="mso">✓</span>':ready?`<button class="y" type="button" data-mc="${kind}:${k}"><i class="coin"></i>+${r}</button>`:`<span class="msp"><i class="coin"></i>${r}</span>`}</div>`};
+  const fsDone=MIS_FS.every(([k])=>m.fc[k]),fsTot=MIS_FS.reduce((a,x)=>a+x[2],0);
+  openMG(`<h2>📋 Missões</h2>${fsDone?'':`<div class="msh">Primeiros passos <small>até ${fsTot} moedas</small></div>${MIS_FS.map(x=>row('f',x,m.fs[x[0]]||0,m.fc[x[0]])).join('')}`}
+   <div class="msh">Missões de hoje <small>renovam à meia-noite</small></div>${misToday().map(x=>row('d',x,m.dp[x[0]]||0,m.dc[x[0]])).join('')}
+   <div class="row"><button type="button" id="misinv" style="width:auto">🤝 Convidar (+100)</button><button data-close>Fechar</button></div>`);
+  $('mgb').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.mc){const [kd,k]=b.dataset.mc.split(':');misClaim(kd,k);gMis()}if(b.id==='misinv'){closeMG();gInvite()}}}
+
+/* ---------- visitar quartos + Quarto da Semana ---------- */
+async function gVisit(u){if(!me||!me.tok){toast('Entre com teu @','Visitar quartos precisa de internet e login.',2600);return}
+  u=String(u||'').replace(/^@/,'').toLowerCase();const r=await rpc('nb_room_get',{p_user:me.u,p_token:me.tok,p_target:u});
+  if(!r||!r.ok){toast('Quarto indisponível',r&&r.err==='no_player'?'Esse tripulante ainda não criou conta no site.':'Tente de novo em instantes.',2800);return}
+  let k='crew';try{k=(DATA.d[await hash(r.u)]||{}).k||'crew'}catch(_){}
+  if(!r.me)misHit('visit');
+  gRoom(null,{u:r.u,room:r.room||{},eq:Object.assign({suit:'branco',visor:'escuro',acc:'nada',pet:'nada',av:'astro'},r.eq||{}),sup:+r.sup||0,votes:+r.votes||0,voted:!!r.voted,me:!!r.me,left:r.left,col:COL[k]||COL.crew})}
+async function gWeek(tab){tab=tab||'top';if(!me||!me.tok){toast('Entre com teu @','O Quarto da Semana precisa de internet e login.',2600);return}
+  openMG(`<h2>🏠 Quarto da Semana</h2><p style="font-size:14px;margin-bottom:8px">Visite os quartos da tripulação e vote em até 5 por semana. O mais votado aparece nos vídeos do @navebrasill.</p>
+   <div class="tabs tsm2">${[['top','Mais votados'],['exp','Explorar quartos']].map(([k,n])=>`<button type="button" data-wt="${k}" class="${k===tab?'on':''}">${n}</button>`).join('')}</div>
+   <div id="wkl" style="min-height:170px">Carregando…</div>
+   <div class="row"><button type="button" id="wkmine" style="width:auto">🛏️ Meu quarto</button><button data-close>Fechar</button></div>`);
+  $('mgb').onclick=e=>{const v=e.target.closest('[data-visit]');if(v){gVisit(v.dataset.visit);return}const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.wt&&b.dataset.wt!==tab)gWeek(b.dataset.wt);if(b.id==='wkmine')gRoom()};
+  const r=await rpc('nb_room_top',{p_user:me.u,p_token:me.tok});if(!$('wkl'))return;
+  if(!r||!r.ok){$('wkl').textContent='Indisponível agora. Tente de novo.';return}
+  const pos=i=>i<3?['🥇','🥈','🥉'][i]:(i+1)+'º';let h='';
+  if(r.last)h+=`<div class="it" style="text-align:center;margin-bottom:8px"><small style="color:var(--mute)">Vencedor da semana passada</small><b style="color:var(--gold)">👑 @${esc(r.last[0])} · ${fmt(+r.last[1])} votos</b></div>`;
+  if(tab==='top')h+=(r.top||[]).map(([u,n,l,sup],i)=>`<div class="rk rkv${u===me.u?' me':''}" data-visit="${esc(u)}"><span>${pos(i)}</span><b>${sup?'<span style="color:var(--gold)">★</span> ':''}@${esc(u)}<span class="lv">Nv ${+l}</span></b><span>❤ ${fmt(+n)} ›</span></div>`).join('')||'<div style="text-align:center;padding:14px 0">Ninguém votou ainda nesta semana. Vá em <b>Explorar quartos</b> e dê o primeiro voto!</div>';
+  else h+=(r.explore||[]).map(([u,l,sup,d])=>`<div class="rk rkv" data-visit="${esc(u)}"><span>🛏️</span><b>${sup?'<span style="color:var(--gold)">★</span> ':''}@${esc(u)}<span class="lv">Nv ${+l}</span></b><span>${+d?fmt(+d)+' móve'+(+d===1?'l':'is'):'quarto novo'} ›</span></div>`).join('')||'<div>Nenhum quarto pra visitar ainda.</div>';
+  h+=`<div style="margin-top:8px;color:var(--mute);font-size:13px">Você ainda tem ${fmt(+r.left||0)} voto${+r.left===1?'':'s'} nesta semana.</div>`;
+  $('wkl').innerHTML=h}
+
+/* ---------- meta de seguidores ---------- */
+let GOAL=null;
+async function goalLoad(){const r=await rpc('nb_goal',{});if(r&&+r.followers){GOAL=r;goalUI()}}
+function goalUI(){if(!GOAL)return;const f=+GOAL.followers||0,g=+GOAL.goal||10000,left=Math.max(0,g-f);
+  const c=$('cnt');if(c){c.textContent=fmt(f)+' / '+fmt(g);const s=c.nextElementSibling;if(s)s.textContent=left?'faltam '+fmt(left)+' · sorteio 🎁':'meta batida! sorteio em breve'}
+  const b=$('cb');if(b)b.style.width=Math.min(100,f/g*100)+'%';
+  const hb=$('goalb');if(hb)hb.innerHTML=left?`🎯 Meta ${fmt(g)}: faltam <b>${fmt(left)}</b> · sorteio 🎁 ›`:`🎯 Meta ${fmt(g)} batida! Sorteio em breve ›`}
+function gGoal(){const f=GOAL?+GOAL.followers:+DATA.m.f,g=GOAL?+GOAL.goal:5000,left=Math.max(0,g-f);
+  openMG(`<h2>🎯 Meta ${fmt(g)}</h2><div class="it" style="text-align:center"><b style="font-size:46px;color:var(--gold);line-height:1.1">${left?fmt(left):'BATIDA!'}</b><span>${left?'tripulantes faltando':'a meta foi alcançada'}</span>
+     <i class="gbar"><u style="width:${Math.min(100,f/g*100)}%"></u></i><small style="color:var(--mute)">${fmt(f)} / ${fmt(g)} seguidores no @navebrasill</small></div>
+   <div class="it" style="text-align:left;margin-top:10px"><b>🎁 Sorteio do Quarto do Terror</b><span style="color:var(--mute);font-size:14px">Quando o @navebrasill bater ${fmt(g)} seguidores, 5 seguidores sorteados ganham o quarto do terror completo direto na conta do jogo: Caixão do 666, Cápsula criogênica, O que tem lá fora…, Estátua da Criatura, Terminal da nave, Parede de emergência, Piso xadrez e PROCURADO: Criatura.</span></div>
+   <div class="it" style="text-align:left;margin-top:10px"><b>Como participar</b><ol style="margin:6px 0 0;padding-left:20px;color:var(--mute);font-size:14px"><li>Siga o @navebrasill</li><li>Comente <strong>QUARTO</strong> no vídeo do quarto</li><li>Tenha conta aqui no site com o mesmo @ (o prêmio cai nela)</li></ol></div>
+   ${CH&&CH.adm?`<div class="it" style="text-align:left;margin-top:10px"><b>Moderação: seguidores agora</b><div style="display:flex;gap:8px;margin-top:6px"><input id="gfol" inputmode="numeric" value="${f}" style="flex:1;min-width:0;background:#1d1729;border-radius:10px;padding:10px"><button class="y" id="gset" type="button" style="width:auto;margin-top:0">Salvar</button></div></div>`:''}
+   <div class="row"><button type="button" id="ginv" style="width:auto">🤝 Convidar amigos</button><button data-close>Fechar</button></div>`);
+  $('mgb').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='ginv'){closeMG();gInvite()}
+    if(b.id==='gset'){const n=parseInt(($('gfol').value||'').replace(/\D/g,''),10);if(!(n>=0))return;b.disabled=true;
+      const r=await rpc('nb_goal_set',{p_user:me.u,p_token:me.tok,p_followers:n});b.disabled=false;
+      if(r&&r.ok){GOAL=r.goal;goalUI();toast('Meta atualizada','Agora: '+fmt(n)+' seguidores.',2500);gGoal()}else toast('Não deu','Só a moderação pode mudar.',2500)}}}
+
+/* ---------- instalar como app ---------- */
+let INSTP=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSTP=e});
+const isStandalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(_){return false}};
+try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(_){}
+async function gInstall(){if(isStandalone()){toast('Já instalada','Você já está usando a Nave como app. 🚀',2600);return}
+  if(INSTP){const p=INSTP;INSTP=null;p.prompt();try{const c=await p.userChoice;if(c&&c.outcome==='accepted')toast('Instalada!','Procure o ícone da Nave Brasil na tua tela inicial.',3500)}catch(_){}return}
+  const ua=navigator.userAgent||'',ig=/Instagram|FBAN|FBAV/i.test(ua),ios=/iPhone|iPad|iPod/i.test(ua);
+  const steps=ig?['Toque nos <strong>⋯</strong> no canto de cima da tela','Escolha <strong>Abrir no navegador</strong>','No navegador, abra ☰ Central › 📲 Instalar a Nave']
+    :ios?['Toque no botão <strong>Compartilhar</strong> (quadrado com seta pra cima)','Role e toque em <strong>Adicionar à Tela de Início</strong>','Toque em <strong>Adicionar</strong>']
+    :['Toque no menu <strong>⋮</strong> do navegador','Toque em <strong>Instalar app</strong> ou <strong>Adicionar à tela inicial</strong>','Confirme'];
+  openMG(`<h2>📲 Instalar a Nave</h2><p>Coloque a Nave Brasil na tela inicial do celular e entre com um toque, sem procurar o link na bio.</p>
+   <div class="it" style="text-align:left"><ol style="margin:0;padding-left:20px;font-size:15px;line-height:1.7">${steps.map(s=>`<li>${s}</li>`).join('')}</ol></div>
+   <div class="row"><span></span><button data-close>Fechar</button></div>`)}
 
 function gShop(tab='suit'){
   const TABS=[['apoio','Apoie a nave'],['av','Avatares'],['suit','Trajes'],['visor','Visores'],['acc','Acessórios'],['pet','Pets']];
@@ -1006,11 +1135,15 @@ function gCard(){
 /* ================= SALA DE JOGOS ================= */
 const fmtMs=ms=>{ms=Math.max(0,Math.round(ms));const m=Math.floor(ms/60000),s=Math.floor(ms/1000)%60,c=Math.floor(ms/10)%100;return `${m}:${String(s).padStart(2,'0')}.${String(c).padStart(2,'0')}`};
 async function gRank(tab){tab=tab||'xp';
-  const note=tab==='xp'?'Teu nível sobe quando você compra trajes, visores, acessórios, pets e avatares na Loja: cada moeda gasta vira 1 XP.':tab==='coins'?'Quem tem mais moedas guardadas na nave.':tab==='sup'?'Quem apoiou a nave, do maior nível pro menor. Só aparece no mural quem escolhe aparecer.':'Melhores tempos da Corrida Estelar, na Sala de Jogos.';
-  openMG(`<h2>🏆 Ranking da tripulação</h2><div class="tabs tsm">${[['xp','Nível'],['coins','Moedas'],['race','Corrida'],['sup','Apoiadores']].map(([k,n])=>`<button type="button" data-rt="${k}" class="${k===tab?'on':''}">${n}</button>`).join('')}</div>
+  const note=tab==='ref'?'Quem mais trouxe amigos pra nave pelo link de convite (☰ Central › 🤝 Convidar). Toque num nome pra visitar o quarto.':tab==='xp'?'Teu nível sobe quando você compra trajes, visores, acessórios, pets e avatares na Loja: cada moeda gasta vira 1 XP.':tab==='coins'?'Quem tem mais moedas guardadas na nave.':tab==='sup'?'Quem apoiou a nave, do maior nível pro menor. Só aparece no mural quem escolhe aparecer.':'Melhores tempos da Corrida Estelar, na Sala de Jogos.';
+  openMG(`<h2>🏆 Ranking da tripulação</h2><div class="tabs tsm">${[['xp','Nível'],['coins','Moedas'],['race','Corrida'],['sup','Apoiadores'],['ref','Convites']].map(([k,n])=>`<button type="button" data-rt="${k}" class="${k===tab?'on':''}">${n}</button>`).join('')}</div>
     <p style="font-size:13.5px;margin:8px 0">${note}</p><div id="rkl" style="min-height:180px">Carregando…</div><div class="row"><span></span><button data-close>Fechar</button></div>`);
-  $('mgb').onclick=e=>{const b=e.target.closest('[data-rt]');if(b&&b.dataset.rt!==tab)gRank(b.dataset.rt)};
+  $('mgb').onclick=e=>{const v=e.target.closest('[data-visit]');if(v){gVisit(v.dataset.visit);return}const b=e.target.closest('[data-rt]');if(b&&b.dataset.rt!==tab)gRank(b.dataset.rt)};
   if(!me.tok){$('rkl').textContent='O ranking precisa de internet e do login com teu @ e senha.';return}
+  if(tab==='ref'){const r=await rpc('nb_ref_top',{p_user:me.u,p_token:me.tok});if(!$('rkl'))return;if(!r||!r.ok){$('rkl').textContent='Ranking indisponível agora.';return}
+    const pos=i=>i<3?['🥇','🥈','🥉'][i]:(i+1)+'º';let h=(r.top||[]).map(([u,n,l,sup],i)=>`<div class="rk rkv${u===me.u?' me':''}" data-visit="${esc(u)}"><span>${pos(i)}</span><b>${sup?'<span style="color:var(--gold)">★</span> ':''}@${esc(u)}<span class="lv">Nv ${+l}</span></b><span>${fmt(+n)} amigo${+n===1?'':'s'}</span></div>`).join('')||'<div style="text-align:center;padding:14px 0">Ninguém trouxe amigos ainda. Seja o primeiro recrutador!</div>';
+    h+=`<div style="margin-top:8px;color:var(--mute);font-size:13px">Teus convidados: ${fmt(+r.me||0)}${+r.me?' · '+(+r.rank)+'º':''}</div><button class="y" type="button" id="rkinv" style="width:100%;margin-top:10px">🤝 Pegar meu link de convite</button>`;
+    $('rkl').innerHTML=h;$('rkinv').onclick=()=>{closeMG();gInvite()};return}
   if(tab==='race'){const t=await rpc('nb_race_top',{p_user:me.u,p_token:me.tok});if($('rkl'))$('rkl').innerHTML=rankHTML(t);return}
   if(tab==='sup'){const r=await rpc('nb_sup_wall',{p_user:me.u,p_token:me.tok});if(!$('rkl'))return;
     if(!r||!r.ok){$('rkl').textContent='Mural indisponível agora. Tente de novo.';return}
@@ -1026,7 +1159,7 @@ async function gRank(tab){tab=tab||'xp';
   const r=await rpc('nb_rank',{p_user:me.u,p_token:me.tok,p_kind:tab});if(!$('rkl'))return;
   if(!r||!r.ok){$('rkl').textContent='Ranking indisponível agora. Tente de novo.';return}
   const val=v=>tab==='coins'?`<i class="coin"></i>${fmt(+v)}`:`${fmt(+v)} XP`,pos=i=>i<3?['🥇','🥈','🥉'][i]:(i+1)+'º';
-  let h=(r.top||[]).map(([u,v,l,sup],i)=>`<div class="rk${u===me.u?' me':''}"><span>${pos(i)}</span><b>${sup?'<span style="color:var(--gold)">★</span> ':''}@${esc(u)}<span class="lv">Nv ${+l}</span></b><span>${val(v)}</span></div>`).join('')||'<div>Ninguém no ranking ainda.</div>';
+  let h=(r.top||[]).map(([u,v,l,sup],i)=>`<div class="rk rkv${u===me.u?' me':''}" data-visit="${esc(u)}"><span>${pos(i)}</span><b>${sup?'<span style="color:var(--gold)">★</span> ':''}@${esc(u)}<span class="lv">Nv ${+l}</span></b><span>${val(v)}</span></div>`).join('')||'<div>Ninguém no ranking ainda.</div>';
   if(r.adm)h+='<div style="margin-top:8px;color:var(--mute);font-size:13px">Moderadores não entram no ranking.</div>';
   else if(r.rank>20)h+=`<div class="rk me" style="margin-top:6px"><span>${+r.rank}º</span><b>@${esc(me.u)}<span class="lv">Nv ${+r.lvl||1}</span></b><span>${val(r.me||0)}</span></div>`;
   h+=`<div style="margin-top:8px;color:var(--mute);font-size:13px">${fmt(+r.n||0)} tripulantes no ranking${r.adm?'':' · tu: '+(+r.rank)+'º'}</div>`;
@@ -1116,7 +1249,7 @@ function gCorrida(){
     sfx('coin');earn(coins,`Corrida Estelar: ${st.place}º lugar`);
     $('rres').innerHTML=`<div class="it" style="text-align:center;margin-top:10px"><b style="font-size:22px">${st.place}º lugar · ${fmtMs(ms)}</b><span style="color:var(--mute)">+${coins} moedas</span><div id="rrank" style="margin-top:8px;color:var(--mute);font-size:14px">Enviando teu tempo pro ranking…</div><button class="y" id="ragain" style="margin-top:10px;width:100%">Correr de novo</button></div>`;
     $('ragain').onclick=()=>{closeMG();gCorrida()};try{$('rres').scrollIntoView({behavior:'smooth',block:'nearest'})}catch(_){}
-    if(!me.tok){$('rrank').textContent='Entre com internet pra aparecer no ranking.';return}
+    misHit('race');if(!me.tok){$('rrank').textContent='Entre com internet pra aparecer no ranking.';return}
     const r=await rpc('nb_race_submit',{p_user:me.u,p_token:me.tok,p_ms:ms}),t=await rpc('nb_race_top',{p_user:me.u,p_token:me.tok});
     if(alive&&$('rrank'))$('rrank').innerHTML=rankHTML(t,r&&r.ok&&r.record)}
   function update(dt){
@@ -1220,7 +1353,7 @@ function gCoop(){
     if(r&&r.ok&&r.status==='play'&&r.start){room.status='play';play(r);return}
     if(r&&r.ok===false&&r.err==='no_room'){cst().textContent='A sala fechou. Tente de novo.';return}
     timer=setTimeout(poll,1000)};
-  const wait=(r,quick)=>{room={id:r.id,code:r.code,role:r.role,status:'wait'};
+  const wait=(r,quick)=>{room={id:r.id,code:r.code,role:r.role,status:'wait'};misHit('coop');
     if(r.role==='b'){cst().textContent='Parceiro encontrado! Entrando…';poll();return}
     $('cw').innerHTML=quick?'<div class="it" style="text-align:center"><b style="font-size:18px">Procurando parceiro…</b><span style="color:var(--mute)">Assim que alguém tocar em "Jogar com quem está online", o jogo começa. Ou chame alguém no chat.</span></div>'
       :`<div class="it" style="text-align:center"><span style="color:var(--mute)">Código da sala</span><b style="font-size:40px;letter-spacing:.25em;font-family:'Chakra Petch',sans-serif">${esc(r.code)}</b><span style="color:var(--mute)">Teu parceiro digita esse código em Defesa Dupla.</span><button id="cinv" style="width:100%;margin-top:8px">Convidar no chat da nave</button></div>`;
@@ -1330,10 +1463,12 @@ function gCoop(){
 
 const GAMES={fios:gFios,simon:gSimon,reator:gReator,cria:gCria,piloto:gPiloto,memo:gMemo,shop:()=>gShop(),corrida:gCorrida,coop:gCoop,menu:gMenu};
 $('games').onclick=()=>{audioInit();gMenu()};
-$('card').onclick=()=>gCard();
+$('card').onclick=()=>{gCard();misHit('card')};
 $('act').onclick=()=>{if(SPOT){audioInit();GAMES[SPOT.g]()}};
 $('shop').onclick=()=>{audioInit();gShop()};
 $('roomb').onclick=()=>{audioInit();gRoom()};
+$('misb').onclick=()=>{audioInit();gMis()};$('invb').onclick=()=>{audioInit();gInvite()};$('weekb').onclick=()=>{audioInit();gWeek()};
+$('instb').onclick=()=>{audioInit();gInstall()};$('goalb').onclick=()=>{audioInit();gGoal()};document.querySelector('.tag.ctr').onclick=()=>{audioInit();gGoal()};if(isStandalone())$('instb').hidden=true;
 
 /* ---------- events in the ship ---------- */
 function hud(){
@@ -1431,7 +1566,7 @@ async function chatPoll(){
 }
 function chatHead(){const o=$('chon');if(o)o.textContent=CH.isOpen?`● ${CH.on} online`:'Fechado pela moderação';
   const t=$('chtg');if($('chmod'))$('chmod').style.display=CH.adm?'':'none';if(t){t.style.display=CH.adm?'':'none';t.textContent=CH.isOpen?'Fechar chat':'Abrir chat'}}
-function chatActs(m){let h='';if(!m.me&&!m.adm)h+='<button type="button" data-a="rep">Denunciar</button>';
+function chatActs(m){let h='';if(!m.me)h+='<button type="button" data-a="room">Ver quarto</button>';if(!m.me&&!m.adm)h+='<button type="button" data-a="rep">Denunciar</button>';
   if(CH.adm&&!m.adm)h+='<button type="button" data-a="hide">Apagar</button><button type="button" data-a="m60">Silenciar 1h</button><button type="button" data-a="m1440">Silenciar 1 dia</button>';
   return h?`<div class="cma">${h}</div>`:''}
 function chatRender(){const l=$('chl');if(!l)return;const bottom=l.scrollHeight-l.scrollTop-l.clientHeight<70;
@@ -1442,10 +1577,11 @@ function chatMsg(t){const e=$('chst');if(e)e.textContent=t||''}
 const CHWHY={link:'Links não são permitidos no chat.',phone:'Não compartilhe número de telefone aqui.',contact:'Pra segurança de todos, nada de pedir contato, foto, idade ou endereço.',word:'Mensagem bloqueada: palavrão ou ofensa. Respeito a bordo.'};
 async function chatSend(){const i=$('chi');if(!i)return;const t=i.value.trim();if(!t||CH.sending)return;
   CH.sending=true;$('chs').disabled=true;const r=await rpc('nb_chat_send',{p_user:me.u,p_token:me.tok,p_msg:t});CH.sending=false;if($('chs'))$('chs').disabled=false;
-  if(r&&r.ok){i.value='';CH.seen.add(r.id);CH.list.push({id:r.id,u:me.u,sup:r.sup,adm:r.adm,msg:r.msg,at:r.at,me:true});CH.list.sort((a,b)=>a.id-b.id);CH.stick=true;chatRender();bubble('me',r.msg);sfx('ok');
+  if(r&&r.ok){i.value='';misHit('chat');CH.seen.add(r.id);CH.list.push({id:r.id,u:me.u,sup:r.sup,adm:r.adm,msg:r.msg,at:r.at,me:true});CH.list.sort((a,b)=>a.id-b.id);CH.stick=true;chatRender();bubble('me',r.msg);sfx('ok');
     chatMsg(r.help?'Se você está passando por um momento difícil, você não está sozinho. Fale com alguém de confiança ou ligue 188 (CVV), de graça, 24h por dia.':'');return}
   sfx('bad');chatMsg(!r?'Sem conexão. Tente de novo.':r.err==='blocked'?(CHWHY[r.why]||'Mensagem bloqueada.'):r.err==='muted'?`A moderação te silenciou até ${fmtT(r.until,1)}.`:r.err==='slow'?'Calma, tripulante: espere uns segundos.':r.err==='repeat'?'Você já mandou essa mensagem.':r.err==='closed'?'O chat está fechado pela moderação agora.':r.err==='auth'?'Sessão expirada: saia e entre de novo.':r.err==='len'?'Mensagem muito longa (máximo 200 letras).':'Sem conexão. Tente de novo.')}
 async function chatAct(a,id){
+  if(a==='room'){const m=CH.list.find(x=>x.id===id);if(m){chatClose();gVisit(m.u)}return}
   if(a==='rep'){const r=await rpc('nb_chat_report',{p_user:me.u,p_token:me.tok,p_id:id});
     if(r&&r.ok){const i=CH.list.findIndex(m=>m.id===id);if(i>=0)CH.list.splice(i,1);chatMsg('Denúncia enviada. Obrigado por proteger a nave.')}else chatMsg('Não deu pra denunciar agora. Tente de novo.')}
   else{const act=a==='hide'?'hide':'mute',min=a==='m60'?60:a==='m1440'?1440:null;const r=await rpc('nb_chat_mod',{p_user:me.u,p_token:me.tok,p_act:act,p_id:id,p_min:min});
@@ -1488,6 +1624,8 @@ function start(u,v,h,cloud){
   $('cnt').textContent=fmt(DATA.m.f)+' / 10.000';$('cb').style.width=Math.min(100,DATA.m.f/100)+'%';
   nextScare=performance.now()/1000+25;running=true;last=0;requestAnimationFrame(loop);
   chatReset();liveReset();if(me.tok)chatSched(1200);
+  goalLoad();misHit('seat',1,true);misBadge();
+  if(!ST.get('nb_mis1')){ST.set('nb_mis1','1');later2(()=>toast('📋 Missões','Ganhe até 150 moedas nos primeiros passos: ☰ Central › 📋 Missões.',6500),bonus?13000:10500)}
   if(!ST.get('nb_arc1')){ST.set('nb_arc1','1');later2(()=>toast('Nova: Sala de Jogos!','Topo do salão, à direita. Corrida com ranking e jogo pra 2 pessoas. Atalho em Minijogos.',5500),bonus?9000:5200)}
   else if(!ST.get('nb_room1')){ST.set('nb_room1','1');later2(()=>toast('Novo: Meu quarto!','Abra ☰ Central › 🛏️ Meu quarto e decore com móveis comprados com moedas.',6000),bonus?9000:5200)}
   toast('Bem-vindo a bordo, @'+u,v.r+' · '+v.s+'. Você está no Salão da Tripulação. Arraste o dedo pra andar.',4500);sfx('chime');
@@ -1503,7 +1641,7 @@ async function enter(raw){
     if(!/^[0-9]{4}$/.test(pin)){$('msg').innerHTML='Digite tua <b>senha de 4 números</b>. Se é a primeira vez, invente uma e guarde.';$('pin').focus();return}
     $('msg').textContent='Conectando à nave…';
     const r=await rpc('nb_login',{p_user:u,p_pin:pin});
-    if(r&&r.ok){start(u,v,k,r);if(r.gift)later2(()=>{toast('Presente da moderação',r.gift.msg||('+'+fmt(+r.gift.c||0)+' moedas'),6000);sfx('coin')},5600);if(r.new)later2(()=>toast('Senha criada','Guarde teus 4 números: com eles teu progresso volta em qualquer celular.',4500),5200);return}
+    if(r&&r.ok){start(u,v,k,r);if(r.new)refApply();if(r.gift)later2(()=>{toast('Presente da moderação',r.gift.msg||('+'+fmt(+r.gift.c||0)+' moedas'),6000);sfx('coin')},5600);if(r.new)later2(()=>toast('Senha criada','Guarde teus 4 números: com eles teu progresso volta em qualquer celular.',4500),5200);return}
     if(r&&r.err==='wrong_pin'){$('msg').innerHTML=`Senha errada. ${(+r.left)>0?`Restam ${+r.left} tentativa${(+r.left)>1?'s':''}.`:'Próxima errada bloqueia o acesso por um tempo.'} Esqueceu? Manda DM pro <b>@navebrasill</b>.`;return}
     if(r&&r.err==='locked'){const mn=Math.ceil((+r.wait||600)/60);$('msg').textContent=`Muitas tentativas. Tente de novo em ${mn>=90?Math.ceil(mn/60)+' horas':mn+' min'}.`;return}
     $('msg').innerHTML='Sem conexão com a nave agora. <button class="go" id="off" type="button" style="margin-top:8px;width:100%">Jogar sem salvar na nuvem</button>';
@@ -1521,7 +1659,7 @@ async function enter(raw){
     const r=await rpc('nb_board',{p_user:u,p_pin:pin});
     if(r&&r.ok&&r.seat){let v=DATA.d[k]||addBoarder(u,k,+r.seat);
       if(!v){$('msg').innerHTML='O salão lotou! Teu assento aparece na próxima atualização da nave.';return}
-      start(u,v,k,r);later2(()=>{toast('Embarque provisório','Teu assento é o '+v.a+'. Comente EMBARCA + tua função no último vídeo pra ganhar tua função.',6500);sfx('coin')},5600);return}
+      start(u,v,k,r);if(r.new)refApply();later2(()=>{toast('Embarque provisório','Teu assento é o '+v.a+'. Comente EMBARCA + tua função no último vídeo pra ganhar tua função.',6500);sfx('coin')},5600);return}
     $('bnow').disabled=false;$('bnow').textContent='Embarcar agora';
     const e=r&&r.err;
     $('msg').innerHTML=e==='name'?'Esse @ não pode embarcar por aqui. Fale com a <b>@navebrasill</b>.'
