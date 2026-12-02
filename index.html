@@ -75,6 +75,8 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 .kp button[disabled]{opacity:.3}
 .kp2{display:flex;gap:6px;margin-top:6px}.kp2 button{flex:1;min-height:46px!important}
 .gpad.mzp button{font-size:22px!important;min-height:50px!important}.gpad.mzq button{min-height:42px!important;font-size:15px!important;font-weight:700}
+.joy{width:150px;height:150px;border-radius:50%;margin:12px auto 0;position:relative;touch-action:none;user-select:none;background:radial-gradient(circle,#ffffff10 0,#ffffff06 60%,#ffffff12 100%);border:2px solid #ffffff2e}
+.joyk{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#9ff8ff,#3df0ff 55%,#1aa9c0);box-shadow:0 0 18px #3df0ff77;transition:transform .12s;pointer-events:none}
 .gpad{display:flex;gap:8px;margin-top:8px}.gpad button{flex:1;min-height:54px!important;font-size:20px!important;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;padding:0 6px!important}.gpad button.on{filter:brightness(1.4)}
 .rk{display:flex;gap:8px;padding:4px 8px;border-radius:8px;font-size:14px;text-align:left}.rk b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.rk.me{background:#ffd23f22;color:var(--gold)}
 .rkt{font-weight:700;margin:6px 0 4px;color:var(--ink)}
@@ -869,7 +871,7 @@ function mzDoor(g,x,y,TS,closed,vert){if(closed){g.fillStyle='#5a0d16';g.fillRec
   else{g.fillStyle='#ffcd3c33';if(vert){g.fillRect(x,y,TS*.12,TS);g.fillRect(x+TS*.88,y,TS*.12,TS)}else{g.fillRect(x,y,TS,TS*.12);g.fillRect(x,y+TS*.88,TS,TS*.12)}}}
 function mzArrow(g,X,Y,S,dir,col){g.save();g.translate(X,Y);g.rotate(dir*Math.PI/2);g.fillStyle=col;g.strokeStyle='#0b0814';g.lineWidth=S*.08;g.beginPath();g.moveTo(0,-S);g.lineTo(S*.75,0);g.lineTo(S*.3,0);g.lineTo(S*.3,S*.8);g.lineTo(-S*.3,S*.8);g.lineTo(-S*.3,0);g.lineTo(-S*.75,0);g.closePath();g.stroke();g.fill();g.restore()}
 const ARW=d=>`<svg viewBox="0 0 20 20" width="24" height="24" aria-hidden="true" style="pointer-events:none;vertical-align:middle"><polygon points="10,3 18,16 2,16" fill="currentColor" transform="rotate(${d*90} 10 10)"/></svg>`;
-const mzDpad=()=>`<div class="gpad mzp">${[[3,'Esquerda'],[0,'Cima'],[2,'Baixo'],[1,'Direita']].map(([d,n])=>`<button type="button" data-dir="${d}" aria-label="${n}">${ARW(d)}</button>`).join('')}</div>`;
+const mzDpad=()=>`<div class="joy" id="joy" role="application" aria-label="Analógico: arraste para andar"><div class="joyk"></div></div>`;
 
 /* motor do explorador (lanterna) — usado no solo e no 2 jogadores */
 function mzExplorer(o){
@@ -879,19 +881,26 @@ function mzExplorer(o){
   const open=(x,y)=>{if(x<0||y<0||x>=M.W||y>=M.H)return false;const i=y*M.W+x;if(M.G[i])return false;const d=doorAt.get(i);return d===undefined||!dc(d)};
   const blk=(x,y)=>{const d=doorAt.get(y*M.W+x);return d!==undefined&&dc(d)};
   let face=[1,0],fx=1,D=null,dKey='',ended=false,res=0,beat=0,endAt=0,alive=true,lastF=performance.now(),flk=1,flkUntil=0;
-  const pChoose=e=>{const ok=k=>k>=0&&open(e.x+DIRS[k][0],e.y+DIRS[k][1]);if(ok(e.want))return e.want;if(ok(e.dir))return e.dir;return -1};
+  const pChoose=e=>{const ok=k=>k>=0&&open(e.x+DIRS[k][0],e.y+DIRS[k][1]);if(ok(e.want))return e.want;if(e.want2>=0&&ok(e.want2))return e.want2;if(e.stop)return -1;if(ok(e.dir))return e.dir;return -1};
   const dist=()=>{const x=Math.round(P.x),y=Math.round(P.y),key=x+','+y+','+M.doors.map((_,i)=>dc(i)?1:0).join('');if(key!==dKey){dKey=key;D=mzDist(M,x,y,blk)}return D};
   const cChoose=(e,t,idx)=>{const Dm=dist(),here=Dm[e.y*M.W+e.x],opts=[];for(let k=0;k<4;k++)if(open(e.x+DIRS[k][0],e.y+DIRS[k][1]))opts.push(k);if(!opts.length)return -1;
     if(here<=o.det&&Math.random()>.15*idx){let best=opts[0],bd=1e9;for(const k of opts){const d=Dm[(e.y+DIRS[k][1])*M.W+e.x+DIRS[k][0]];if(d<bd){bd=d;best=k}}return best}
     const nr=opts.filter(k=>k!==(e.dir+2)%4),pool=nr.length?nr:opts;return pool[Math.floor(Math.random()*pool.length)]};
-  const setWant=k=>{P.want=k};
+  const setWant=k=>{P.want=k;P.want2=-1;P.stop=false};
   const kmap={ArrowUp:0,KeyW:0,ArrowRight:1,KeyD:1,ArrowDown:2,KeyS:2,ArrowLeft:3,KeyA:3};
   const kd=e=>{const k=kmap[e.code];if(k!==undefined){setWant(k);e.preventDefault()}};addEventListener('keydown',kd);
   let sw=null;
   c.addEventListener('pointerdown',e=>{try{c.setPointerCapture(e.pointerId)}catch(_){}sw={x:e.clientX,y:e.clientY,moved:false}});
   c.addEventListener('pointermove',e=>{if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;if(Math.hypot(dx,dy)>18){setWant(Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0));sw={x:e.clientX,y:e.clientY,moved:true}}});
   c.addEventListener('pointerup',e=>{if(sw&&!sw.moved){const r=c.getBoundingClientRect(),dx=(e.clientX-r.left)/r.width-.5,dy=(e.clientY-r.top)/r.height-.5;if(Math.hypot(dx,dy)>.06)setWant(Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0))}sw=null});
-  document.querySelectorAll('[data-dir]').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();setWant(+b.dataset.dir);b.classList.add('on')});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>b.classList.remove('on')))});
+  const joy=document.getElementById('joy');
+  if(joy){const kn=joy.firstElementChild;let jid=null;
+    const mv=e=>{const r=joy.getBoundingClientRect(),R=r.width/2;let dx=e.clientX-r.left-R,dy=e.clientY-r.top-R;const m=Math.hypot(dx,dy);if(m>R){dx*=R/m;dy*=R/m}kn.style.transform=`translate(${dx}px,${dy}px)`;
+      if(m<R*.22)return;const h=dx>0?1:3,v=dy>0?2:0,ax=Math.abs(dx)>Math.abs(dy);P.want=ax?h:v;P.want2=ax?v:h;P.stop=false};
+    joy.addEventListener('pointerdown',e=>{e.preventDefault();jid=e.pointerId;try{joy.setPointerCapture(jid)}catch(_){}kn.style.transition='none';mv(e)});
+    joy.addEventListener('pointermove',e=>{if(e.pointerId===jid)mv(e)});
+    const up=e=>{if(e.pointerId!==jid)return;jid=null;kn.style.transition='';kn.style.transform='';P.want=-1;P.want2=-1;P.stop=true};
+    joy.addEventListener('pointerup',up);joy.addEventListener('pointercancel',up)}
   const finish=r=>{if(ended)return;ended=true;res=r;endAt=performance.now();if(r===1)sfx('coin');else sfx('scare');o.onEnd(r,got.filter(Boolean).length)};
   function step(dt,t){
     if(P.dir>=0&&P.want===(P.dir+2)%4&&(P.tx!==P.x||P.ty!==P.y)){P.tx-=DIRS[P.dir][0];P.ty-=DIRS[P.dir][1];P.dir=P.want}
@@ -945,7 +954,7 @@ function mzExplorer(o){
 function gEscuro(){
   const CW=D3(6,8,10),NC=D3(2,3,4),RW=D3(30,45,80),PER=D3(3,4,6);
   const M=mzGen((Math.random()*2e9)|0,CW,D3(7,10,13),NC,1,0);let alive=true,ctl=null;const t0=performance.now();
-  openMG(`<h2>Corredor escuro ${lvTag()}</h2><p>Tua lanterna é a única luz. Pegue ${NC} células de energia e fuja pela saída. Deslize o dedo no quadro ou use as setas. Se ouvir o coração acelerar, corre.</p>
+  openMG(`<h2>Corredor escuro ${lvTag()}</h2><p>Tua lanterna é a única luz. Pegue ${NC} células de energia e fuja pela saída. Use o analógico embaixo do quadro (ou deslize o dedo no quadro). Se ouvir o coração acelerar, corre.</p>
    <canvas id="ec" width="600" height="600" class="gcv" style="width:min(100%,46vh)"></canvas>${mzDpad()}
    <div id="eres"></div><div class="row"><span id="es">${DIFF===2?'A bússola falha no Muito difícil.':'A bússola aponta pra energia mais perto.'}</span><button data-close>Sair</button></div>`);
   MGclose2=()=>{alive=false;if(ctl)ctl.cleanup()};
